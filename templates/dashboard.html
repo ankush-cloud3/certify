@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block main %}
+<div class="wrap page">
+  <div class="page-head">
+    <div><h1 style="font-size:clamp(2rem,4vw,3rem)">{{ head.club_name }}</h1><p>Events and certificates for your club. Signed in as {{ head.email }}.</p></div>
+    <button class="btn" type="button" data-open="newevent">Create an event</button>
+  </div>
+
+  <div class="drive">
+    <span class="dot {{ 'on' if drive_connected }}"></span>
+    {% if not drive_ready %}
+      <span><b>Google Drive is not set up on this site.</b> Certificates can still be downloaded as a ZIP file.</span>
+    {% elif drive_connected %}
+      <span><b>Google Drive connected.</b> Finished certificates are saved into each event&rsquo;s Drive folder.</span><span class="sp"></span>
+      <form method="post" action="{{ url_for('drive_disconnect') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small" type="submit">Disconnect</button></form>
+    {% else %}
+      <span><b>Connect Google Drive</b> to have certificates saved straight into your folder.</span><span class="sp"></span>
+      <a class="btn small" href="{{ url_for('drive_connect') }}">Connect Google Drive</a>
+    {% endif %}
+  </div>
+
+  <div class="grid">
+    <button class="newcard" type="button" data-open="newevent"><div><div class="plus" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#12372F" stroke-width="2" stroke-linecap="round"/></svg></div><b>Create an event</b><small>Name, date and a cover picture</small></div></button>
+    {% for e in events %}
+    <a class="ecard" href="{{ url_for('event_page', eid=e.id) }}">
+      {% if e.image_file %}<div class="cover"><img src="{{ url_for('media', eid=e.id, what='cover') }}" alt="" loading="lazy"></div>
+      {% else %}<div class="cover none"><span>{{ e.name[:1]|upper }}</span></div>{% endif %}
+      <div class="body">
+        <div><span class="tag {{ 'ok' if e.status == 'generated' else 'warn' }}">{{ 'Certificates made' if e.status == 'generated' else ('Making certificates' if e.status == 'generating' else 'Draft') }}</span></div>
+        <h3>{{ e.name }}</h3>
+        <div class="meta">{{ e.event_date|longdate }}{% if e.cert_count %} &middot; {{ e.cert_count }} certificate{{ '' if e.cert_count == 1 else 's' }}{% endif %}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% if not events %}<p class="muted" style="margin-top:22px">No events yet. Create one to start.</p>{% endif %}
+</div>
+
+<dialog id="newevent">
+  <form method="post" action="{{ url_for('create_event') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 style="font-size:1.8rem">Create an event</h2>
+    <div><label class="f" for="en">Event name</label><input id="en" name="name" type="text" maxlength="160" minlength="3" required placeholder="Protocol Hackathon 2026"></div>
+    <div><label class="f" for="ed">Event date</label><input id="ed" name="event_date" type="date" value="{{ today }}" required></div>
+    <div><label class="f" for="ei">Cover picture</label><input id="ei" name="image" type="file" accept="image/*"><p class="hint">Optional. Shown on your dashboard only.</p></div>
+    <div class="acts"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="submit">Create event</button></div>
+  </form>
+</dialog>
+{% endblock %}

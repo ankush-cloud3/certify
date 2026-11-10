@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Preview · {{ ev.name }}{% endblock %}
+{% block main %}
+<div class="wrap page">
+  <div class="crumbs"><a href="{{ url_for('dashboard') }}">Dashboard</a> / <a href="{{ url_for('event_page', eid=ev.id) }}">{{ ev.name }}</a> / Preview</div>
+  <div class="page-head">
+    <div>
+      <h1 style="font-size:clamp(2rem,4vw,3rem)">Check three samples</h1>
+      <p>The shortest name, the longest name and a winner. The longest name is the one most likely to cause trouble.</p>
+    </div>
+    <span class="tag {{ 'ok' if all_ok else 'warn' }}">{{ 'All checks passed' if all_ok else 'Needs a look' }}</span>
+  </div>
+
+  {% for it in items %}
+  <article class="pv">
+    <a href="{{ url_for('media', eid=ev.id, what='preview-' ~ it.n) }}?v={{ stamp }}" target="_blank" rel="noopener" aria-label="Open sample {{ loop.index }} full size">
+      <img src="{{ url_for('media', eid=ev.id, what='preview-' ~ it.n) }}?v={{ stamp }}" alt="Sample certificate for {{ it.row.name }}">
+    </a>
+    <div>
+      <h3>{{ it.row.name }}</h3>
+      <p class="muted" style="margin:0"><span class="mono">{{ it.row.usn }}</span> &middot; {% if it.row.kind == 'winner' %}Winner, {{ it.row.position|ordinal }} place{% else %}Participant{% endif %}</p>
+      <ul class="checks">
+        {% for c in it.checks %}
+        <li class="{{ '' if c.ok else 'no' }}"><span class="ic" aria-hidden="true">{{ '✓' if c.ok else '!' }}</span><div><b>{{ c.label }}</b><span>{{ c.detail }}</span></div></li>
+        {% endfor %}
+      </ul>
+      {% if it.ai %}
+      <div class="aibox {{ 'ok' if it.ai.ok else 'no' }}"><b>Second look by AI:</b> {{ it.ai.note or ('Looks good.' if it.ai.ok else 'Check the layout.') }}</div>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+
+  <p class="hint" style="margin-bottom:18px">The certificate ID and square code on these samples are placeholders. Real IDs are made when you approve.{% if ai_on %} The AI look is only a warning. It never changes a certificate.{% endif %}</p>
+
+  <section class="go sticky-go">
+    <div>
+      <h2>{{ total }} certificate{{ '' if total == 1 else 's' }} will be made</h2>
+      <p>{% if drive_target %}Each one is saved to your Drive folder as well as the ZIP.{% else %}They will be available as a ZIP download. Add a Drive folder and connect Google Drive if you want them saved there too.{% endif %}{% if not all_ok %} Some checks need a look. Go back and adjust the box, or continue if you are happy with the samples.{% endif %}</p>
+    </div>
+    <div class="actions">
+      <a class="btn ghost" href="{{ url_for('event_page', eid=ev.id) }}#placement">Adjust placement</a>
+      <form method="post" action="{{ url_for('generate', eid=ev.id) }}" data-confirm="Make {{ total }} certificates now? Their IDs become permanent.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn" type="submit">Approve and make all</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

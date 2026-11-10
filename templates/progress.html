@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Making certificates{% endblock %}
+{% block main %}
+<div class="wrap prog" id="prog" data-json="{{ url_for('progress_json', eid=ev.id) }}" data-next="{{ url_for('event_page', eid=ev.id) }}">
+  <h1 style="font-size:2.4rem" id="ph">Making certificates</h1>
+  <p class="muted" id="pm">{{ ev.name }}. Keep this page open. It takes a few seconds for every ten people.</p>
+  <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+  <div class="count"><span id="done">0</span> of <span id="total">0</span></div>
+  <div id="fail" class="flash err" style="display:none;margin-top:22px;text-align:left"></div>
+  <form id="reset" method="post" action="{{ url_for('reset_generation', eid=ev.id) }}" style="display:none;margin-top:22px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn danger" type="submit">Reset and try again</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/progress.js') }}" defer></script>{% endblock %}

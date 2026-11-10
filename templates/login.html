@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Organizer sign in{% endblock %}
+{% block main %}
+<div class="login">
+  <div class="side">
+    <h2>Sign in to issue your club&rsquo;s certificates.</h2>
+    <p>Accounts are made by the website admin for club heads only. If you are a new club head or have lost your password, ask the admin.</p>
+  </div>
+  <div class="form">
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h1 style="font-size:2.2rem">Organizer sign in</h1>
+      <div><label class="f" for="email">College email</label><input id="email" name="email" type="email" autocomplete="username" required autofocus></div>
+      <div><label class="f" for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Sign in</button>
+      <p class="hint">Only checking a certificate? <a href="{{ url_for('home') }}#check">You do not need to sign in.</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

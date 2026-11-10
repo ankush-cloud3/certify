@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ site_name }}{% endblock %} · {{ college_name }}</title>
+<meta name="description" content="Issue event certificates in minutes and let anyone check them by certificate ID.">
+<meta name="theme-color" content="#12372F">
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+<link rel="preload" href="{{ url_for('static', filename='fonts/Gloock-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="{{ site_name }} home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#12372F"/><circle cx="32" cy="32" r="24" fill="none" stroke="#A98A45" stroke-width="1.5"/><path d="M20 33l8 8 16-18" fill="none" stroke="#EEF2EE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>{{ site_name }}</b><small>{{ college_name }}</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="{{ url_for('home') }}#check">Check a certificate</a>
+      {% if head %}
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <span class="who">{{ head.club_name }}</span>
+        <form method="post" action="{{ url_for('logout') }}" style="margin:0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="linklike" type="submit">Sign out</button>
+        </form>
+      {% else %}
+        <a class="pill" href="{{ url_for('login') }}">Organizer sign in</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}<div class="flashes" role="status">{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+<main id="main">{% block main %}{% endblock %}</main>
+<footer class="foot"><div class="wrap"><span>{{ site_name }} for the clubs of {{ college_name }}.</span><span>Certificates are checked against the records kept here.</span></div></footer>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

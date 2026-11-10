@@ -1,0 +1,9 @@
+{% macro seal(kind) %}
+{% if kind == 'valid' %}
+<svg class="seal" viewBox="0 0 80 80" role="img" aria-label="Valid"><circle cx="40" cy="40" r="38" fill="#1F6B4A"/><circle cx="40" cy="40" r="31" fill="none" stroke="#E3F1E9" stroke-width="1.6" stroke-dasharray="2 3.2"/><path d="M26 41l10 10 19-22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{% elif kind == 'warn' %}
+<svg class="seal" viewBox="0 0 80 80" role="img" aria-label="Withdrawn"><circle cx="40" cy="40" r="38" fill="#8A5A06"/><circle cx="40" cy="40" r="31" fill="none" stroke="#F8EFD9" stroke-width="1.6" stroke-dasharray="2 3.2"/><path d="M40 22v22M40 54v4" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+{% else %}
+<svg class="seal" viewBox="0 0 80 80" role="img" aria-label="Not valid"><circle cx="40" cy="40" r="38" fill="#A8232C"/><circle cx="40" cy="40" r="31" fill="none" stroke="#F8E9E9" stroke-width="1.6" stroke-dasharray="2 3.2"/><path d="M28 28l24 24M52 28L28 52" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+{% endif %}
+{% endmacro %}

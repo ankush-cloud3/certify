@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+uploads/*
+generated/*
+!uploads/.gitkeep
+!generated/.gitkeep
