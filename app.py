@@ -1,4 +1,10 @@
 """The website. Run it with:  python app.py"""
+import base64
+import json
+from pathlib import Path
+import designer
+import stationery
+from functools import lru_cache
 import csv
 import datetime as dt
 import io
@@ -20,6 +26,9 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.security import check_password_hash
 
 import ai_review
+import gemini_design
+import copy
+from itsdangerous import URLSafeTimedSerializer, BadData
 import certgen
 import db
 import drive
@@ -181,9 +190,19 @@ def readiness(ev, sheet):
     return {"sheet": sheet_ok, "design": design_ok, "area": area_ok, "all": sheet_ok and design_ok and area_ok}
 
 
+def layout_file(eid):
+    return Path(event_dir(eid)) / "layout.json"
+
+
+def saved_layers(ev):
+    path = layout_file(ev["id"])
+    if ev["area_x"] is not None and path.exists():
+        return json.loads(path.read_text(encoding="utf8"))
+
+
 def settings_for(ev, head):
     return {
-        "font_key": ev["font_key"], "text_color": ev["text_color"], "qr_position": ev["qr_position"],
+        "layers": saved_layers(ev), "font_key": ev["font_key"], "text_color": ev["text_color"], "qr_position": ev["qr_position"],
         "text_participant": ev["text_participant"], "text_winner": ev["text_winner"],
         "area_x": ev["area_x"], "area_y": ev["area_y"], "area_w": ev["area_w"], "area_h": ev["area_h"],
         "event_name": ev["name"], "event_date": ev["event_date"],
@@ -312,6 +331,7 @@ def event_page(eid):
     return render_template(
         "event.html", ev=ev, sheet=sheet, ready=ready, certs=certs, fonts=certgen.FONTS, qr_choices=QR_CHOICES,
         drive_connected=bool(g.head["google_refresh_token"]), drive_ready=drive.configured(),
+        choice=stationery.pick(ev["name"]), styles=stationery.STYLES, ai_enabled=True, gemini_ready=gemini_design.enabled(),
         stamp=int(time.time()))
 
 
@@ -367,22 +387,46 @@ def upload_blueprint(eid):
     ev = own_event(eid)
     if not require_draft(ev):
         return redirect(url_for("event_page", eid=eid))
-    f = request.files.get("blueprint")
-    ext = ext_of(f.filename) if f else ""
-    if not f or ext not in (".png", ".jpg", ".jpeg", ".pdf"):
-        flash("Choose a PNG, JPG or PDF file.", "err")
-        return redirect(url_for("event_page", eid=eid) + "#design")
-    folder = event_dir(eid)
-    original = os.path.join(folder, f"blueprint_original{ext}")
-    f.save(original)
-    try:
-        certgen.prepare_blueprint(original, base_png(eid), os.path.join(folder, "base_web.jpg"))
-    except Exception as exc:
-        flash(f"That design could not be opened: {exc}", "err")
-        return redirect(url_for("event_page", eid=eid) + "#design")
+    style = request.form.get("style")
+    folder = Path(event_dir(eid))
+    token=request.form.get("proposal")
+    if token:
+        try:
+            owner,plan=URLSafeTimedSerializer(app.secret_key,salt="art").loads(token,max_age=86400)
+            if owner!=eid:
+                abort(403)
+        except BadData:
+            abort(400,"Design preview expired. Generate a new preview.")
+        image,initial=ai_review.build(plan,3508)
+        image.save(base_png(eid),compress_level=2)
+        image.thumbnail((1600,1600))
+        image.save(folder/"base_web.jpg",quality=94)
+        (folder/"ai-layout.json").write_text(json.dumps(initial),encoding="utf8")
+        filename="generated:custom"
+    elif style in stationery.STYLES:
+        image = stationery.paper(style)
+        image.save(base_png(eid),compress_level=2)
+        image.thumbnail((1600,1600))
+        image.save(folder/"base_web.jpg",quality=93)
+        filename = "stationery:"+style
+    else:
+        f = request.files.get("blueprint")
+        ext = ext_of(f.filename) if f else ""
+        if not f or ext not in (".png", ".jpg", ".jpeg", ".pdf"):
+            flash("Choose a PNG, JPG or PDF file.", "err")
+            return redirect(url_for("event_page", eid=eid) + "#design")
+        original = str(folder/f"blueprint_original{ext}")
+        f.save(original)
+        try:
+            certgen.prepare_blueprint(original, base_png(eid), str(folder/"base_web.jpg"))
+        except Exception as exc:
+            flash(f"That design could not be opened: {exc}", "err")
+            return redirect(url_for("event_page", eid=eid) + "#design")
+        filename = secure_name(f.filename)
+    layout_file(eid).unlink(missing_ok=True)
     db.run("UPDATE events SET blueprint_file=%s, base_ready=1, area_x=NULL, area_y=NULL, area_w=NULL, area_h=NULL WHERE id=%s",
-           (secure_name(f.filename), eid))
-    flash("Design uploaded. Now mark where the text goes.", "ok")
+           (filename, eid))
+    flash("Design uploaded. Review the suggested layout below.", "ok")
     return redirect(url_for("event_page", eid=eid) + "#placement")
 
 
@@ -390,39 +434,137 @@ def secure_name(name):
     return re.sub(r"[^\w.\- ]", "", name or "design")[:200]
 
 
-@app.post("/events/<int:eid>/layout")
+@app.get("/stationery/<style>")
 @login_required
-def save_layout(eid):
+def stationery_preview(style):
+    if style not in stationery.STYLES:
+        abort(404)
+    return send_file(io.BytesIO(stationery.thumbnail(style)),mimetype="image/jpeg",max_age=86400)
+
+
+def proof_path(eid):
+    path = Path(event_dir(eid))/"base_web.jpg"
+    return path if path.exists() else Path(base_png(eid))
+
+
+@lru_cache(maxsize=4)
+def proof_data(path, modified):
+    with Image.open(path) as src:
+        src.thumbnail((1280,1280))
+        image = src.convert("RGB")
+    return image,designer.scan(image)
+
+
+@app.post("/events/<int:eid>/theme")
+@login_required
+def local_theme(eid):
+    ev=own_event(eid)
+    brief=request.form.get("brief","")[:180].strip()
+    style,reason=stationery.pick(brief or ev["name"])
+    return jsonify(template=style,preset=style,reason=reason)
+
+
+@app.post("/events/<int:eid>/recommend")
+@login_required
+def recommend(eid):
     ev = own_event(eid)
-    if not require_draft(ev):
-        return redirect(url_for("event_page", eid=eid))
-    back = url_for("event_page", eid=eid) + "#placement"
+    if ev["status"]!="draft":
+        abort(409)
     try:
-        x, y, w, h = (float(request.form[k]) for k in ("area_x", "area_y", "area_w", "area_h"))
-    except (KeyError, ValueError):
-        flash("Draw the box on the design where the text should go.", "err")
-        return redirect(back)
-    if not (0 <= x < 1 and 0 <= y < 1 and w >= 0.1 and h >= 0.04 and x + w <= 1.001 and y + h <= 1.001):
-        flash("The box is too small or goes outside the design. Draw it again.", "err")
-        return redirect(back)
-    tp = request.form.get("text_participant", "").strip()
-    tw = request.form.get("text_winner", "").strip()
-    for label, text in (("participants", tp), ("winners", tw)):
-        if not text or len(text) > 600 or "{name}" not in text:
-            flash(f"The text for {label} must include {{name}} and be under 600 characters.", "err")
-            return redirect(back)
-    font_key = request.form.get("font_key", "serif")
-    color = request.form.get("text_color", "#1B1B1B")
-    qr = request.form.get("qr_position", "under_id")
-    if font_key not in certgen.FONTS or not re.fullmatch(r"#[0-9A-Fa-f]{6}", color) or qr not in QR_CHOICES:
-        flash("One of the style choices is not valid.", "err")
-        return redirect(back)
-    db.run(
-        "UPDATE events SET area_x=%s, area_y=%s, area_w=%s, area_h=%s, text_participant=%s, text_winner=%s, "
-        "font_key=%s, text_color=%s, qr_position=%s WHERE id=%s",
-        (x, y, w, h, tp, tw, font_key, color.upper(), qr, eid))
-    flash("Placement and text saved.", "ok")
-    return redirect(back)
+        image = proof_path(eid).read_bytes() if ev["base_ready"] and request.form.get("reference")=="yes" else None
+        brief=request.form.get("brief","").strip()
+        if len(brief)>2400:
+            return jsonify(error="Please keep the brief within 2,400 characters."),400
+        result=gemini_design.combined(ev["name"],brief,image)
+        base,layers=ai_review.build(result,1200)
+        settings=dict(settings_for(ev,g.head),layers=layers)
+        sample=dict(name="Sample Recipient",usn="",kind="winner",position=1)
+        proof,report=designer.compose(base,settings,sample,"SAMPLE","https://example.org/sample")
+        for idx,ink in report["fixes"].items():
+            layers[int(idx)]["color"]=ink
+            for row in result["types"]:
+                if row[0]==layers[int(idx)].get("role"):
+                    row[7]=ink
+        if report["fixes"]:
+            result["reason"]="Adjusted text colours for contrast. "+result["reason"]
+            base,layers=ai_review.build(result,1200)
+            proof,report=designer.compose(base,dict(settings,layers=layers),sample,"SAMPLE","https://example.org/sample")
+        buf=io.BytesIO()
+        proof.save(buf,"JPEG",quality=91)
+        token=URLSafeTimedSerializer(app.secret_key,salt="art").dumps([eid,result])
+        return jsonify(source=result.get("source","Local"),name=str(result["name"])[:90],reason=str(result["reason"])[:600],
+                       check=report["checks"][0],layers=layers,proposal=token,
+                       image=base64.b64encode(buf.getvalue()).decode())
+    except gemini_design.DesignError as exc:
+        return jsonify(error=str(exc)),503
+    except Exception as exc:
+        app.logger.warning("Local composition error %s",type(exc).__name__)
+        return jsonify(error="Could not render the design. Try without the background reference."),503
+
+
+@app.get("/events/<int:eid>/studio")
+@login_required
+def studio(eid):
+    ev = own_event(eid)
+    if not ev["base_ready"] or ev["status"] != "draft":
+        abort(409)
+    style = (ev.get("blueprint_file") or "").removeprefix("stationery:")
+    if style=="generated:custom":
+        auto=json.loads((Path(event_dir(eid))/"ai-layout.json").read_text(encoding="utf8"))
+    elif style in stationery.STYLES:
+        auto = stationery.layout(style)
+    else:
+        with Image.open(proof_path(eid)) as base:
+            auto = designer.suggest(base)
+    layers = saved_layers(ev)
+    if not layers and ev["area_x"] is not None:
+        text = dict(auto[1], text=ev["text_participant"], winner=ev["text_winner"],
+                    font="Modern" if ev["font_key"]=="sans" else "Classic", color=ev["text_color"])
+        text.update({k: ev["area_"+k] for k in "xywh"})
+        layers = [text, auto[2]] + ([] if ev["qr_position"]=="off" else [auto[3]])
+    rows = (sheet_for(ev) or {}).get("rows", [])
+    return jsonify(auto=auto, layers=layers or auto, fonts=list(designer.FACES),
+                   names=[r["name"] for r in rows])
+
+
+@app.post("/events/<int:eid>/studio")
+@login_required
+def studio_action(eid):
+    ev = own_event(eid)
+    if not ev["base_ready"] or ev["status"] != "draft":
+        abort(409)
+    payload = request.get_json()
+    if not isinstance(payload, dict) or request.content_length > 8000000:
+        return jsonify(error="Keep the layout under 8 MB."), 400
+    layers = payload.get("layers")
+    save = payload.get("save") is True
+    try:
+        designer.validate(layers, save)
+        rows = (sheet_for(ev) or {}).get("rows", [])
+        index = int(payload.get("index",0))
+        row = rows[index] if 0 <= index < len(rows) else dict(
+            name="Sample Recipient", usn="SAMPLE001", kind="winner" if index==-2 else "participant", position=1)
+        settings = dict(settings_for(ev,g.head),layers=layers)
+        cid = f"{Config.COLLEGE_CODE}{g.head['club_code']}{ev['event_date'].year%100:02d}xxxxxxxx"
+        path = proof_path(eid)
+        base,settings["_scan"] = proof_data(path,path.stat().st_mtime_ns)
+        if not save:
+            img, report = designer.compose(base,settings,row,cid,f"{Config.PUBLIC_URL}/v/{cid}")
+        if save:
+            path = layout_file(eid)
+            with tempfile.NamedTemporaryFile(dir=path.parent,delete=False,mode="w",encoding="utf8") as tmp:
+                json.dump(layers,tmp)
+            os.replace(tmp.name,path)
+            box = next(i for i in layers if i["kind"]=="text" and "{name}" in i.get("text",""))
+            db.run("UPDATE events SET area_x=%s,area_y=%s,area_w=%s,area_h=%s WHERE id=%s",
+                   (*[box[k] for k in "xywh"],eid))
+            return jsonify(saved=True)
+        img.thumbnail((1600,1600))
+        buf = io.BytesIO()
+        img.save(buf,"JPEG",quality=91)
+        return jsonify(image=base64.b64encode(buf.getvalue()).decode(),check=report["checks"][0],fixes=report["fixes"])
+    except (ValueError,TypeError,OSError,Image.DecompressionBombError) as exc:
+        return jsonify(error=str(exc)),400
 
 
 @app.post("/events/<int:eid>/drive-folder")
@@ -524,7 +666,12 @@ def preview(eid):
     s = settings_for(ev, g.head)
     base = Image.open(base_png(eid))
     base.load()
-    size, fits = certgen.common_font_size(s, sheet["rows"], base.size)
+    size, fits = (None, True) if s["layers"] else certgen.common_font_size(s, sheet["rows"], base.size)
+    try:
+        small = designer.preflight(s,sheet["rows"],base.size) if s["layers"] else 0
+    except ValueError as exc:
+        flash(str(exc),"err")
+        return redirect(url_for("event_page",eid=eid)+"#placement")
     pdir = os.path.join(event_dir(eid), "previews")
     shutil.rmtree(pdir, ignore_errors=True)
     os.makedirs(pdir)
@@ -539,17 +686,16 @@ def preview(eid):
         web.save(path, "JPEG", quality=86)
         paths.append(path)
         items.append({"row": row, "n": i, "checks": certgen.checks_for(report)})
+    if small:
+        items[0]["checks"].append(dict(label="Batch readability",ok=False,
+            detail=f"{small} recipients have small text. Review the layer sizes before approval."))
     if not fits:
         for it in items:
             it["checks"].insert(0, {"label": "Longest names fit at a readable size", "ok": False,
                                     "detail": "Even the smallest allowed size is too big for the longest name. Make the box bigger."})
-    ai = ai_review.review(paths, Config.ANTHROPIC_API_KEY, Config.ANTHROPIC_MODEL)
-    if ai:
-        for it, verdict in zip(items, ai):
-            it["ai"] = verdict
     all_ok = all(c["ok"] for it in items for c in it["checks"])
     return render_template("preview.html", ev=ev, items=items, all_ok=all_ok, total=len(sheet["rows"]),
-                           ai_on=bool(ai), drive_target=bool(ev["drive_folder_id"] and g.head["google_refresh_token"]),
+                           ai_on=False, drive_target=bool(ev["drive_folder_id"] and g.head["google_refresh_token"]),
                            stamp=int(time.time()))
 
 
@@ -580,6 +726,14 @@ def generate(eid):
     if not readiness(ev, sheet)["all"]:
         flash("Something is missing. Check the steps again.", "err")
         return redirect(url_for("event_page", eid=eid))
+    settings = settings_for(ev,g.head)
+    if settings["layers"]:
+        try:
+            with Image.open(base_png(eid)) as base:
+                designer.preflight(settings,sheet["rows"],base.size)
+        except ValueError as exc:
+            flash(str(exc),"err")
+            return redirect(url_for("event_page",eid=eid)+"#placement")
     db.run("UPDATE events SET status='generating' WHERE id=%s", (eid,))
     JOBS[eid] = {"status": "running", "done": 0, "total": len(sheet["rows"]), "failed": 0,
                  "drive_error": None, "error": None}
@@ -610,7 +764,7 @@ def generation_worker(cfg, eid):
         base = Image.open(os.path.join(cfg["UPLOAD_DIR"], f"event_{eid}", "base.png"))
         base.load()
         s = settings_for(ev, ev)
-        size, _ = certgen.common_font_size(s, sheet["rows"], base.size)
+        size, _ = (None, True) if s["layers"] else certgen.common_font_size(s, sheet["rows"], base.size)
         out_dir = os.path.join(cfg["GENERATED_DIR"], f"event_{eid}")
         os.makedirs(out_dir, exist_ok=True)
 

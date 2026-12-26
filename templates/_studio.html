@@ -1,0 +1,66 @@
+<div id="studio" data-url="{{ url_for('studio',eid=ev.id) }}" data-token="{{ csrf_token() }}">
+  <section class="theme-note" id="formatAdvice" data-event="{{ ev.name }}" data-font="{{ styles[choice[0]][3] }}" data-body="{{ styles[choice[0]][4] }}">
+    <strong>Formatting recommendation for {{ ev.name }}</strong>
+    <p id="formatSummary" role="status">{{ choice[1] }}</p>
+    <label class="f" for="formatBrief">Preferred style</label>
+    <textarea id="formatBrief" rows="3" maxlength="2400" placeholder="Leave blank to use the design brief. For example, centre the name in script and use serif text below."></textarea>
+
+    <div class="actions">
+      <button id="suggestFormat" class="btn small">Suggest formatting</button>
+      <button id="applyFormat">Try formatting</button>
+    </div>
+    <small>{% if gemini_ready %}Suggestions send the event title, brief and background colour to Gemini. {% endif %}Updates text styling only. Undo to compare. Save when ready.</small>
+  </section>
+  <details><summary>Manual typography presets</summary><div class="tools">
+    {% for style, props in styles.items() %}<button class="{{ 'recommended' if style==choice[0] }}" data-preset="{{ style }}" data-name="{{ props[3] }}" data-body="{{ props[4] }}">{{ style }} · {{ props[3] }}</button>{% endfor %}
+  </div></details>
+  <div class="tools">
+    <button id="autoLayout">Auto layout</button><button id="addText">+ Text</button>
+    <button id="addImage">+ Logo / signature</button><button id="addQR">+ QR</button>
+    <button id="undo">Undo</button><button id="redo">Redo</button>
+    <input hidden type="file" id="picture" accept="image/jpeg,image/png">
+  </div>
+  <label class="f">Preview recipient<select id="recipient"><option value="-1">Sample participant</option><option value="-2">Sample winner</option></select></label>
+  <div id="paper">
+    <img id="proof" draggable="false" alt="Certificate preview" src="{{ url_for('media', eid=ev.id,what='base') }}?v={{ stamp }}">
+    <div id="handles"></div>
+  </div>
+  <p id="review" role="status">Analysing the blueprint…</p>
+  <div class="tools"><select id="layers" aria-label="Layer"></select>
+    <button id="backLayer">Send backward</button><button id="frontLayer">Bring forward</button>
+    <button id="removeLayer">Delete</button><button id="clean">Hide guides</button>
+  </div>
+  <div class="tools">
+    <button id="fixInk" hidden>Repair low contrast</button>
+    <button id="duplicate">Duplicate layer</button>
+    <button id="pin">Lock position</button>
+    <button id="centerX">Centre horizontally</button>
+    <button id="resetType">Restore theme styling</button>
+  </div>
+  <details><summary>Precise placement · percentage of page</summary>
+    <div class="tools styles">{% for key,label in [('x','Left'),('y','Top'),('w','Width'),('h','Height')] %}
+      <label>{{ label }}<input type="number" min="0" max="100" step=".1" data-geo="{{ key }}"></label>
+    {% endfor %}</div>
+  </details>
+  <div id="copyFields">
+    <div class="tools">{% for key in ['name','usn','event','club','date','position'] %}<button data-field="{{ key }}">{{ '{' ~ key ~ '}' }}</button>{% endfor %}</div>
+    <div class="row two">
+      <label class="f">Text for everyone<textarea data-key="text" maxlength="600"></textarea></label>
+      <label class="f">Winner override<textarea data-key="winner" maxlength="600" placeholder="Leave empty to use the same text"></textarea></label>
+    </div>
+  </div>
+  <div class="tools styles">
+    <label>Typeface<select data-key="font"></select></label>
+    <label>Max size<input data-key="size" type="number" min="6" max="120"></label>
+    <label>Colour<input data-key="color" type="color"></label>
+    <label>Effect<select data-key="effect"><option>Plain</option><option>Shadow</option><option>Outline</option><option>Uppercase</option></select></label>
+    <label>Alignment<select data-key="align"><option>left</option><option>center</option><option>right</option></select></label>
+    <label>Line spacing<input data-key="spacing" type="number" min="1" max="2" step=".05"></label>
+    <label>Rotation °<input data-key="angle" type="number" min="-180" max="180"></label>
+  </div>
+  <div class="tools"><button id="storeLayout" class="btn">Save layout</button>
+    <button id="exportLayout">Export template</button><button id="importLayout">Import template</button>
+    <input type="file" hidden id="templateFile" accept=".json">
+  </div>
+  <small>Templates include uploaded images. Save before leaving or previewing the batch.</small>
+</div>

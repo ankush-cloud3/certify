@@ -51,7 +51,7 @@
     <nav class="rail" aria-label="Steps">
       <a href="#attendees" class="{{ 'done' if ready.sheet }}"><span class="mk">{{ '✓' if ready.sheet else '1' }}</span>Attendees</a>
       <a href="#design" class="{{ 'done' if ready.design }}"><span class="mk">{{ '✓' if ready.design else '2' }}</span>Design</a>
-      <a href="#placement" class="{{ 'done' if ready.area }}"><span class="mk">{{ '✓' if ready.area else '3' }}</span>Text and placement</a>
+      <a href="#placement" class="{{ 'done' if ready.area }}"><span class="mk">{{ '✓' if ready.area else '3' }}</span>Certificate designer</a>
       <a href="#drive" class="{{ 'done' if ev.drive_folder_id }}"><span class="mk">{{ '✓' if ev.drive_folder_id else '4' }}</span>Drive folder</a>
       <a href="#make" class="{{ 'done' if ready.all }}"><span class="mk">{{ '✓' if ready.all else '5' }}</span>Preview and make</a>
     </nav>
@@ -94,13 +94,42 @@
       <!-- 2. design -->
       <section class="panel" id="design">
         <div class="panel-head">
-          <div><h2>Certificate design</h2><p class="sub">Upload the finished design with the logos and the signatures already on it. Only a design the principal has approved should be used. PNG, JPG or PDF.</p></div>
+          <div><h2>Certificate design</h2><p class="sub">Choose stationery or upload an approved design. Add authorised logos and signatures in the editor.</p></div>
           <span class="badge {{ 'ok' if ready.design }}">{{ 'Ready' if ready.design else 'Needed' }}</span>
         </div>
+        <div class="theme-note">
+          <strong>Design for {{ ev.name }}</strong>
+          <label class="f" for="brief">Describe the occasion, mood or visual details</label>
+          <textarea maxlength="2400" rows="4" id="brief" placeholder="Describe the background, artwork, name font, alignment and anything to avoid."></textarea>
+
+          {% if ai_enabled and ev.base_ready %}<label><input id="reference" type="checkbox"> Match the dominant colour of my background</label>{% endif %}
+          <div class="actions">
+          {% if ai_enabled %}<button class="btn" id="recommend" data-url="{{ url_for('recommend',eid=ev.id) }}" data-token="{{ csrf_token() }}">Suggest a design</button>{% endif %}
+          </div>
+          <p role="status" id="advice" class="hint">{% if gemini_ready %}Local AI and Gemini work together. Google receives the event title, brief and optional background colour. Use only with billing disabled.{% else %}Local suggestions are active. Gemini requires an unbilled project and the free-tier setting.{% endif %}</p>
+          <div id="proposalList"></div>
+          <template id="proposalCard"><article>
+            <h3></h3><p></p><img alt="AI concept with sample recipient"><small></small>
+            <form method="post" action="{{ url_for('upload_blueprint',eid=ev.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="proposal">
+              <div class="actions"><button class="btn">Use this design</button>
+              {% if ev.base_ready %}<button type="button" class="btn ghost formatOnly">Apply typography only</button>{% endif %}</div>
+            </form>
+          </article></template>
+        </div>
+        <h3>Stationery library</h3>
+        <form class="gallery" method="post" action="{{ url_for('upload_blueprint',eid=ev.id) }}" {% if ev.base_ready %}data-confirm="Replace this design and clear the saved layout? Export your layout first if needed."{% endif %}>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% for style in styles %}
+          <button class="{{ 'recommended' if style==choice[0] }}" name="style" value="{{ style }}"><img loading="lazy" src="{{ url_for('stationery_preview',style=style) }}" alt="{{ style }} sample"><b>{{ style }}</b><small>{{ ['Stage · copper script','Technical · editorial','Honours · engraved','Classic script','Academic serif','Contemporary sans'][loop.index0] }}</small></button>
+          {% endfor %}
+        </form>
+
+        <h3>Use your own design</h3>
         <form method="post" action="{{ url_for('upload_blueprint', eid=ev.id) }}" enctype="multipart/form-data" class="drop">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="upl"><input type="file" name="blueprint" accept=".png,.jpg,.jpeg,.pdf" required aria-label="Certificate design"><button class="btn small" type="submit">{{ 'Replace design' if ev.base_ready else 'Upload design' }}</button></div>
-          <p class="hint" style="margin:0">Replacing the design clears the text box, so you will mark it again.</p>
+          <p class="hint" style="margin:0">Replacing the design clears the layout. Export it first to reuse your work.</p>
         </form>
         {% if ev.base_ready %}<img src="{{ url_for('media', eid=ev.id, what='base') }}?v={{ stamp }}" alt="Uploaded certificate design" style="margin-top:16px;border:1px solid var(--line);border-radius:var(--r-s);max-height:360px;width:auto">{% endif %}
       </section>
@@ -108,46 +137,14 @@
       <!-- 3. placement -->
       <section class="panel" id="placement">
         <div class="panel-head">
-          <div><h2>Text and placement</h2><p class="sub">Draw a box where the recipient text should go. The text is centred inside it and sized so the longest name fits.</p></div>
+          <div><h2>Certificate designer</h2><p class="sub">Review suggested spaces, then drag and resize layers. Text shrinks to fit each recipient.</p></div>
           <span class="badge {{ 'ok' if ready.area }}">{{ 'Ready' if ready.area else 'Needed' }}</span>
         </div>
         {% if not ev.base_ready %}
           <p class="muted">Upload the design first.</p>
         {% else %}
-        <form method="post" action="{{ url_for('save_layout', eid=ev.id) }}" id="layoutform">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <div class="stage" id="stage" data-x="{{ ev.area_x if ev.area_x is not none else '' }}" data-y="{{ ev.area_y if ev.area_y is not none else '' }}" data-w="{{ ev.area_w if ev.area_w is not none else '' }}" data-h="{{ ev.area_h if ev.area_h is not none else '' }}">
-            <img src="{{ url_for('media', eid=ev.id, what='base') }}?v={{ stamp }}" alt="Certificate design. Drag on it to draw the text box." draggable="false">
-            <div class="box" id="box"><span>Text goes here</span><i class="nw"></i><i class="ne"></i><i class="sw"></i><i class="se"></i></div>
-          </div>
-          <p class="hint">Drag on the design to draw the box. Drag the box to move it and the round handles to resize it.</p>
-          <input type="hidden" name="area_x" id="ax"><input type="hidden" name="area_y" id="ay"><input type="hidden" name="area_w" id="aw"><input type="hidden" name="area_h" id="ah">
+        {% include "_studio.html" %}
 
-          <div class="chips" aria-label="Insert a placeholder">
-            <span class="hint" style="margin:0 6px 0 0;align-self:center">Insert:</span>
-            {% for p in ['name','usn','event','club','date','position'] %}<button class="chip" type="button" data-ph="{{ '{' ~ p ~ '}' }}">{{ '{' ~ p ~ '}' }}</button>{% endfor %}
-          </div>
-          <div class="row two">
-            <div><label class="f" for="tp">Text for participants</label><textarea id="tp" name="text_participant" maxlength="600" required>{{ ev.text_participant }}</textarea></div>
-            <div><label class="f" for="tw">Text for winners</label><textarea id="tw" name="text_winner" maxlength="600" required>{{ ev.text_winner }}</textarea></div>
-          </div>
-          <p class="hint">Both texts must include {name}. {position} becomes 1st, 2nd or 3rd and only works in the winners text.</p>
-
-          <div style="margin-top:22px"><span class="f" style="display:block;font-weight:600;font-size:.9rem;margin-bottom:8px;color:var(--ink)">Font</span>
-            <div class="fontpick">
-              {% for key, f in fonts.items() %}
-              <label><input type="radio" name="font_key" value="{{ key }}" {{ 'checked' if ev.font_key == key }}><span class="smp {{ key }}">Rahul Sharma</span><small>{{ f.label }}</small></label>
-              {% endfor %}
-            </div>
-          </div>
-          <div class="optrow" style="margin-top:22px">
-            <div><label class="f" for="tc">Text colour</label><input id="tc" type="color" name="text_color" value="{{ ev.text_color }}"></div>
-            <div><label class="f" for="qrp">Square code (QR) position</label>
-              <select id="qrp" name="qr_position">{% for k, label in qr_choices.items() %}<option value="{{ k }}" {{ 'selected' if ev.qr_position == k }}>{{ label }}</option>{% endfor %}</select>
-              <p class="hint">The certificate ID always goes in the top right corner.</p></div>
-          </div>
-          <div class="actions" style="margin-top:22px"><button class="btn" type="submit">Save placement and text</button></div>
-        </form>
         {% endif %}
       </section>
 
@@ -169,7 +166,7 @@
 
       <!-- 5. make -->
       <section id="make" class="go" style="margin-bottom:22px">
-        <div><h2>Preview, then make the certificates</h2><p>{% if ready.all %}Three sample certificates are drawn first so you can check the fit. Nothing is issued until you approve them.{% else %}Finish the earlier steps first: {% if not ready.sheet %}a valid attendee sheet{% elif not ready.design %}the certificate design{% else %}the text box{% endif %} is missing.{% endif %}</p></div>
+        <div><h2>Preview, then make the certificates</h2><p>{% if ready.all %}Three sample certificates are drawn first so you can check the fit. Nothing is issued until you approve them.{% else %}Finish the earlier steps first: {% if not ready.sheet %}a valid attendee sheet{% elif not ready.design %}the certificate design{% else %}a saved layout{% endif %} is missing.{% endif %}</p></div>
         <a class="btn {{ '' if ready.all else 'off' }}" href="{{ url_for('preview', eid=ev.id) }}" {{ '' if ready.all else 'aria-disabled=true tabindex=-1' }}>Preview three samples</a>
       </section>
 

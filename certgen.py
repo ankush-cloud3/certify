@@ -131,7 +131,8 @@ def _read_table(path):
         rows = [list(r) for r in wb.active.iter_rows(values_only=True)]
         wb.close()
         return rows
-    raw = open(path, "rb").read()
+    with open(path, "rb") as source:
+        raw = source.read()
     for enc in ("utf-8-sig", "cp1252", "latin-1"):
         try:
             text = raw.decode(enc)
@@ -435,6 +436,9 @@ def _rect_hit(a, b):
 
 def render_certificate(base, settings, row, cert_id, size, verify_url):
     """Returns (RGB image, report dict)."""
+    if settings.get("layers"):
+        from designer import compose
+        return compose(base, settings, row, cert_id, verify_url)
     img = base.copy().convert("RGB")
     W, H = img.size
     ax, ay, aw, ah = _area_px(settings, img.size)
@@ -517,6 +521,8 @@ def render_certificate(base, settings, row, cert_id, size, verify_url):
 
 def checks_for(report):
     """Plain-language checks from the measurements of one rendered certificate."""
+    if "checks" in report:
+        return report["checks"]
     checks = []
     bbox, (ax0, ay0, ax1, ay1) = report["bbox"], report["area"]
     aw, ah = ax1 - ax0, ay1 - ay0
@@ -560,7 +566,7 @@ def checks_for(report):
 
 
 def save_pdf(img, path):
-    img.save(path, "PDF", resolution=300.0, quality=92)
+    img.save(path, "PDF", resolution=300.0, quality=97, subsampling=0)
 
 
 def pick_samples(rows):
