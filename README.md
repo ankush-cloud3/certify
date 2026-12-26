@@ -1,74 +1,82 @@
 # Certify
 
-Club heads upload an attendee sheet and an approved certificate design. The site makes one PDF per person (named after them) with a unique certificate ID and a QR code, and anyone can check an ID on the home page without signing in.
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-Web%20app-202938?logo=flask)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 
-Certificate ID: `BMS` + 2-letter club code + 2-digit year + 8 random characters, for example `BMSPT26h45s9pk7`.
+Certify helps college clubs design and issue event certificates. Organizers upload a roster, build a design, and generate one PDF per recipient. Students and teachers can scan a QR code or enter the certificate ID to verify the recipient, award, event, and issuing club without signing in.
 
-## Run it on your laptop
+[Setup](#setup) · [How it works](#how-it-works) · [Optional integrations](#optional-integrations) · [Project layout](#project-layout) · [Tests](#tests)
 
-1. Install Python 3.10+ and MySQL 8 (or MariaDB).
-2. In MySQL, create the database and user:
-   ```sql
-   CREATE DATABASE certify CHARACTER SET utf8mb4;
-   CREATE USER 'certify'@'localhost' IDENTIFIED BY 'certify_pass';
-   GRANT ALL ON certify.* TO 'certify'@'localhost';
-   ```
-3. In this folder:
-   ```
+## Preview
+
+| Homepage printer | Certificate specimen |
+| --- | --- |
+| <img src="static/img/press.png" width="370" alt="Ivory desktop printer used in the scroll-driven homepage"> | <img src="static/img/specimen.webp" width="370" alt="Generic Certify certificate with an engraved border"> |
+
+Open the [local homepage](http://localhost:5000/) to see the scroll-driven printer. The verification page shows a printable issuance record and displays the blue **Verified** seal for valid certificates.
+
+## Setup
+
+1. Install [Python 3.10 or later](https://www.python.org/downloads/) and [MySQL 8](https://dev.mysql.com/downloads/mysql/) or MariaDB.
+2. Create a virtual environment and install dependencies. In PowerShell, run:
+
+   ```powershell
    python -m venv venv
-   venv\Scripts\activate          (Mac/Linux: source venv/bin/activate)
-   pip install -r requirements.txt
-   copy .env.example .env         (Mac/Linux: cp .env.example .env)
+   .\venv\Scripts\python.exe -m pip install -r requirements.txt
+   Copy-Item .env.example .env
    ```
-   Open `.env` and set `SECRET_KEY` to a long random string. Change the DB password if you changed it above.
-4. Create the tables, a club and a club head:
+
+   On macOS or Linux, use `venv/bin/python` and `cp .env.example .env`.
+
+3. Create a database and database user in MySQL. Update `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `SECRET_KEY` in the local `.env` using [.env.example](.env.example) as a guide.
+4. Initialize the tables and create an organizer account. The final command prompts for a password.
+
+   ```powershell
+   .\venv\Scripts\python.exe -m app.admin init-db
+   .\venv\Scripts\python.exe -m app.admin add-club "Sample Club" SC
+   .\venv\Scripts\python.exe -m app.admin add-head organizer@example.invalid SC "Sample Organizer"
    ```
-   python manage.py init-db
-   python manage.py add-club "PROTOCOL" PT
-   python manage.py add-head head@bmsce.ac.in PT "Head Name"
-   ```
-   The 2-letter club code is fixed here, once, and is refused if another club already has it. Other `manage.py` commands: `list`, `reset-password`, `deactivate`, `activate`.
-5. Start it: `python app.py`, then open http://localhost:5000
 
-## Using it
+5. Run `.\venv\Scripts\python.exe -m app` and open [localhost:5000](http://localhost:5000/).
 
-1. Sign in, create an event.
-2. Upload the attendee sheet (Name, USN, Email, Type, Position). Duplicate or empty USNs are flagged. A sample is on the event page.
-3. Upload an approved PNG, JPG or PDF. The designer scans for edges and suggests positions, type and colours. Select a layer on the certificate or in the list. Drag its outline to move it and its lower-right handle to resize. Text sizes are relative to a 1,000-unit long edge and shrink per recipient. Use {name}, {usn}, {event}, {club}, {date} and {position}. A blank winner override inherits the main text. Save before previewing. Export a template to reuse the layers on a different blueprint. Template files include any uploaded logos and signatures, so keep them private.
-4. Optional: paste a Google Drive folder link.
-5. Preview three samples, approve, and the certificates are made. Download the ZIP or share the Drive folder.
+## How it works
 
-## Certificate designer
+1. **Create an event.** Enter its name and date, then upload a CSV or Excel roster. The [sample CSV](static/sample-attendees.csv) shows the expected columns.
+2. **Design the certificate.** Choose a template or upload a PNG, JPEG, or PDF blueprint. Add and position editable text, logos, signatures, and a verification QR code. Dynamic fields include `{name}`, `{usn}`, `{event}`, `{club}`, `{date}`, and `{position}`.
+3. **Preview and issue.** Check fit and contrast, approve the batch, and download individual PDFs or a ZIP. Saved templates can be reused across events.
+4. **Verify.** Scan the QR or enter the ID on the homepage. With the default three-letter college code, the 15-character ID combines the college code, a two-character club code, a two-digit year, and eight random characters. For example, `BMSSC26h45s9pk7`.
 
-Install the updated requirements in the existing virtual environment. No database migration or AI key is required. Back up the uploads directory with the database. Each saved design lives in its event folder as layout.json. Existing single-box drafts keep their original rendering until saved in the new editor. Replacing a blueprint clears the saved layout.
+## Optional integrations
 
-Automatic placement is a suggestion. Smooth artwork, gradients and textured backgrounds can fool edge detection. Check the proof, including any rotated layers and QR codes, before issuing certificates. The editor previews the selected recipient. Batch preview checks text fit across all rows and shows detailed layout warnings for samples. Local tests use temporary event files and mocked database calls. Run them with python -m unittest -v.
+| Integration | Setup |
+| --- | --- |
+| **Local design suggestions** | Install [Ollama](https://ollama.com/), run `ollama pull qwen3.5:0.8b`, and leave Ollama running. Certify uses the local service and can still suggest layouts using built-in rules if it is unavailable. |
+| **Gemini** | In an unbilled [Google AI Studio project](https://aistudio.google.com/apikey), configure `GEMINI_API_KEY` and set `GEMINI_FREE_TIER_ONLY=1`. The setting is disabled by default. It is a local opt-in and cannot check the project's billing status. Certify combines available Gemini suggestions with local ones and falls back locally on provider errors. |
+| **Google Drive** | Enable the [Drive API](https://developers.google.com/workspace/drive/api/guides/about-sdk) and create a web OAuth client. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Register the public URL followed by `/drive/callback` as the redirect URI, then connect Drive from the organizer dashboard. |
 
-## Google Drive (optional)
+Only the event title, design brief, and optional background colour are included in a Gemini request. Local suggestions, certificate generation, and verification can run without cloud integrations.
 
-Create an OAuth client (type: Web application) in Google Cloud Console, enable the Drive API, and add `PUBLIC_URL/drive/callback` as a redirect URI. Put the client ID and secret in `.env`. Each club head clicks "Connect Google Drive" once on the dashboard. The site asks for full Drive access because it must write into a folder you already own. While the Google app is in testing mode, add club heads as test users.
+## Project layout
 
-## Local design suggestions
+| Path | Purpose |
+| --- | --- |
+| [`app/`](app/) | Flask routes, rendering, layout engine, design suggestions, database schema, and integrations |
+| [`templates/`](templates/) and [`static/`](static/) | Page templates, styles, scripts, shared fonts, and images |
+| [`tests/`](tests/) | Certificate generation, suggestions, and public-page tests |
+| [`app/__main__.py`](app/__main__.py), [`app/admin.py`](app/admin.py), [`app/wsgi.py`](app/wsgi.py) | Development server, admin CLI, and production entry point |
+| `uploads/` and `generated/` | Local event inputs and generated certificates |
 
-Design with local AI and Suggest with local AI use the installed qwen3.5:0.8b model via Ollama on 127.0.0.1:11434. Local mode uses no cloud credentials. Only the event title and brief go to the local model. The renderer handles colour matching, artwork and attendee data. The last 48 model responses are cached per process. If Ollama is unavailable the editor labels its rule-based suggestions. Signed previews expire after 24 hours.
+## Tests
 
-## Putting it online
+Run the suite from the project root with the virtual environment active.
 
-Use HTTPS and set `PUBLIC_URL=https://your-domain`. Run with one worker so progress tracking stays in memory:
-`gunicorn -w 1 --threads 8 wsgi:app`. Back up the database and the `generated/` folder. Never share `.env`.
-
-## What the site does not do in v1
-
-It cannot prove the principal approved the design or that the listed people attended. That is the club head's responsibility. A teacher must compare the name on the paper with the name shown on the check page.
-
-
-## Optional Gemini provider
-
-Local mode is the default. For Gemini use a Google AI Studio project with billing disabled. The app cannot determine the billing status of a key. Add the following variables to the server environment or local .env and restart Flask. Leave the flag at 0 until you have confirmed the project is unbilled.
-
-```
-GEMINI_API_KEY=
-GEMINI_FREE_TIER_ONLY=0
+```sh
+python -m unittest discover -v
 ```
 
-Set the flag to 1 only for an unbilled project. Restart Flask with normal outbound HTTPS access. Suggest a design and Suggest formatting automatically combine local recommendations with Gemini when enabled. Only the event title, brief and optional background colour are sent. Successful Gemini results are cached per process. A provider error returns local suggestions and pauses new Gemini requests for one minute. Anthropic is disabled because its API is metered.
+The tests use temporary files and mock database and cloud calls.
+
+## Deployment
+
+Serve the site over HTTPS and set `PUBLIC_URL` to that address so QR links resolve correctly. On Linux, use `gunicorn -w 1 --threads 8 app.wsgi:app`. Certificate generation progress is held in memory, so use one worker. Back up the database, `uploads/`, and `generated/` together.

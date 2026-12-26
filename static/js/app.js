@@ -28,3 +28,42 @@
     });
   });
 })();
+
+// Hold navigation just long enough for the verification handoff to paint.
+document.querySelectorAll('form[data-verify]').forEach(form => {
+  const button = form.querySelector('button');
+  const original = button.textContent;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let curtain;
+  let pending;
+
+  form.addEventListener('submit', event => {
+    if (event.defaultPrevented || !form.querySelector('.idinput').value.trim()) return;
+    if (form.hasAttribute('aria-busy')) {
+      event.preventDefault();
+      return;
+    }
+
+    try { sessionStorage.setItem('certify.lookup', String(Date.now())); } catch {}
+    form.setAttribute('aria-busy', 'true');
+    button.textContent = 'Checking…';
+    if (reducedMotion.matches) return;
+
+    event.preventDefault();
+    curtain = document.createElement('div');
+    curtain.className = 'lookup-curtain';
+    curtain.setAttribute('role', 'status');
+    const label = document.createElement('span');
+    label.textContent = 'Checking certificate';
+    curtain.append(label);
+    document.body.append(curtain);
+    pending = window.setTimeout(() => HTMLFormElement.prototype.submit.call(form), 300);
+  });
+
+  window.addEventListener('pageshow', () => {
+    window.clearTimeout(pending);
+    curtain?.remove();
+    form.removeAttribute('aria-busy');
+    button.textContent = original;
+  });
+});

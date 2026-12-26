@@ -19,8 +19,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 Image.MAX_IMAGE_PIXELS = 80_000_000
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FONT_DIR = os.path.join(BASE_DIR, "fonts")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONT_DIR = os.path.join(BASE_DIR, "static", "fonts")
 TARGET_LONG_SIDE = 3508  # A4 at 300 dpi
 MAX_ROWS = 1500
 
@@ -437,7 +437,7 @@ def _rect_hit(a, b):
 def render_certificate(base, settings, row, cert_id, size, verify_url):
     """Returns (RGB image, report dict)."""
     if settings.get("layers"):
-        from designer import compose
+        from app.certificate_layout import compose
         return compose(base, settings, row, cert_id, verify_url)
     img = base.copy().convert("RGB")
     W, H = img.size

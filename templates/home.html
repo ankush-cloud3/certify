@@ -1,83 +1,67 @@
 {% extends "base.html" %}
-{% block title %}Check and issue event certificates{% endblock %}
+{% block title %}Student club certificates{% endblock %}
 {% block main %}
-<section class="hero">
-  <div class="guilloche" aria-hidden="true"></div>
-  <div class="wrap">
-    <div>
-      <h1>Event certificates that anyone can check.</h1>
-      <p class="lede">Club heads make every certificate for an event in minutes, not months. Teachers and students check any certificate by its ID. No account needed.</p>
-      <form class="checkbox" id="check" action="{{ url_for('check') }}" method="get" autocomplete="off">
-        <label for="cid">Certificate ID</label>
-        <div class="idrow">
-          <input class="idinput" id="cid" name="id" type="text" inputmode="text" maxlength="24" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="{{ example_id }}" required aria-describedby="cidhint">
-          <button class="btn" type="submit">Check certificate</button>
-        </div>
-        <p class="hint" id="cidhint">Printed at the top right of the certificate. You can also scan the square code beside it.</p>
-      </form>
-    </div>
-    <svg class="specimen" viewBox="0 0 640 452" role="img" aria-label="A sample certificate with the certificate ID at the top right and a QR code beneath it">
-  <rect x="2" y="2" width="636" height="448" rx="6" fill="#FBFCFA" stroke="#12372F" stroke-width="3"/>
-  <rect x="16" y="16" width="608" height="420" rx="2" fill="none" stroke="#A98A45" stroke-width="1.4"/>
-  <rect x="22" y="22" width="596" height="408" rx="1" fill="none" stroke="#12372F" stroke-width=".6"/>
-  <image href="{{ url_for('static', filename='img/guilloche.svg') }}" x="130" y="40" width="380" height="380" opacity=".12"/>
-  <text x="44" y="64" font-family="Public Sans, sans-serif" font-size="13" font-weight="700" fill="#12372F">B.M.S. College of Engineering</text>
-  <text x="44" y="82" font-family="Public Sans, sans-serif" font-size="11" fill="#55645F">Protocol Club</text>
-  <g transform="translate(404 34)"><rect width="196" height="46" rx="5" fill="#fff" stroke="#C9D4CD"/>
-    <text x="184" y="17" text-anchor="end" font-family="Public Sans, sans-serif" font-size="9.5" fill="#55645F">Certificate ID</text>
-    <text x="184" y="35" text-anchor="end" font-family="Plex Mono, monospace" font-size="15" font-weight="500" fill="#12372F">BMSPT26h45s9pk7</text></g>
-  <g transform="translate(556 88)"><rect x="-6" y="-6" width="56" height="68" rx="4" fill="#fff" stroke="#C9D4CD"/><g fill="#12372F" transform="translate(0 0)"><rect x="0.00" y="0.00" width="2.25" height="2.25"/><rect x="2.10" y="0.00" width="2.25" height="2.25"/><rect x="4.19" y="0.00" width="2.25" height="2.25"/><rect x="6.29" y="0.00" width="2.25" height="2.25"/><rect x="8.38" y="0.00" width="2.25" height="2.25"/><rect x="10.48" y="0.00" width="2.25" height="2.25"/><rect x="12.57" y="0.00" width="2.25" height="2.25"/><rect x="16.76" y="0.00" width="2.25" height="2.25"/><rect x="18.86" y="0.00" width="2.25" height="2.25"/><rect x="20.95" y="0.00" width="2.25" height="2.25"/><rect x="23.05" y="0.00" width="2.25" height="2.25"/><rect x="25.14" y="0.00" width="2.25" height="2.25"/><rect x="29.33" y="0.00" width="2.25" height="2.25"/><rect x="31.43" y="0.00" width="2.25" height="2.25"/><rect x="33.52" y="0.00" width="2.25" height="2.25"/><rect x="35.62" y="0.00" width="2.25" height="2.25"/><rect x="37.71" y="0.00" width="2.25" height="2.25"/><rect x="39.81" y="0.00" width="2.25" height="2.25"/><rect x="41.90" y="0.00" width="2.25" height="2.25"/><rect x="0.00" y="2.10" width="2.25" height="2.25"/><rect x="12.57" y="2.10" width="2.25" height="2.25"/><rect x="20.95" y="2.10" width="2.25" height="2.25"/><rect x="25.14" y="2.10" width="2.25" height="2.25"/><rect x="29.33" y="2.10" width="2.25" height="2.25"/><rect x="41.90" y="2.10" width="2.25" height="2.25"/><rect x="0.00" y="4.19" width="2.25" height="2.25"/><rect x="4.19" y="4.19" width="2.25" height="2.25"/><rect x="6.29" y="4.19" width="2.25" height="2.25"/><rect x="8.38" y="4.19" width="2.25" height="2.25"/><rect x="12.57" y="4.19" width="2.25" height="2.25"/><rect x="18.86" y="4.19" width="2.25" height="2.25"/><rect x="20.95" y="4.19" width="2.25" height="2.25"/><rect x="25.14" y="4.19" width="2.25" height="2.25"/><rect x="29.33" y="4.19" width="2.25" height="2.25"/><rect x="33.52" y="4.19" width="2.25" height="2.25"/><rect x="35.62" y="4.19" width="2.25" height="2.25"/><rect x="37.71" y="4.19" width="2.25" height="2.25"/><rect x="41.90" y="4.19" width="2.25" height="2.25"/><rect x="0.00" y="6.29" width="2.25" height="2.25"/><rect x="4.19" y="6.29" width="2.25" height="2.25"/><rect x="6.29" y="6.29" width="2.25" height="2.25"/><rect x="8.38" y="6.29" width="2.25" height="2.25"/><rect x="12.57" y="6.29" width="2.25" height="2.25"/><rect x="25.14" y="6.29" width="2.25" height="2.25"/><rect x="29.33" y="6.29" width="2.25" height="2.25"/><rect x="33.52" y="6.29" width="2.25" height="2.25"/><rect x="35.62" y="6.29" width="2.25" height="2.25"/><rect x="37.71" y="6.29" width="2.25" height="2.25"/><rect x="41.90" y="6.29" width="2.25" height="2.25"/><rect x="0.00" y="8.38" width="2.25" height="2.25"/><rect x="4.19" y="8.38" width="2.25" height="2.25"/><rect x="6.29" y="8.38" width="2.25" height="2.25"/><rect x="8.38" y="8.38" width="2.25" height="2.25"/><rect x="12.57" y="8.38" width="2.25" height="2.25"/><rect x="20.95" y="8.38" width="2.25" height="2.25"/><rect x="23.05" y="8.38" width="2.25" height="2.25"/><rect x="25.14" y="8.38" width="2.25" height="2.25"/><rect x="29.33" y="8.38" width="2.25" height="2.25"/><rect x="33.52" y="8.38" width="2.25" height="2.25"/><rect x="35.62" y="8.38" width="2.25" height="2.25"/><rect x="37.71" y="8.38" width="2.25" height="2.25"/><rect x="41.90" y="8.38" width="2.25" height="2.25"/><rect x="0.00" y="10.48" width="2.25" height="2.25"/><rect x="12.57" y="10.48" width="2.25" height="2.25"/><rect x="20.95" y="10.48" width="2.25" height="2.25"/><rect x="29.33" y="10.48" width="2.25" height="2.25"/><rect x="41.90" y="10.48" width="2.25" height="2.25"/><rect x="0.00" y="12.57" width="2.25" height="2.25"/><rect x="2.10" y="12.57" width="2.25" height="2.25"/><rect x="4.19" y="12.57" width="2.25" height="2.25"/><rect x="6.29" y="12.57" width="2.25" height="2.25"/><rect x="8.38" y="12.57" width="2.25" height="2.25"/><rect x="10.48" y="12.57" width="2.25" height="2.25"/><rect x="12.57" y="12.57" width="2.25" height="2.25"/><rect x="16.76" y="12.57" width="2.25" height="2.25"/><rect x="23.05" y="12.57" width="2.25" height="2.25"/><rect x="25.14" y="12.57" width="2.25" height="2.25"/><rect x="29.33" y="12.57" width="2.25" height="2.25"/><rect x="31.43" y="12.57" width="2.25" height="2.25"/><rect x="33.52" y="12.57" width="2.25" height="2.25"/><rect x="35.62" y="12.57" width="2.25" height="2.25"/><rect x="37.71" y="12.57" width="2.25" height="2.25"/><rect x="39.81" y="12.57" width="2.25" height="2.25"/><rect x="41.90" y="12.57" width="2.25" height="2.25"/><rect x="16.76" y="14.67" width="2.25" height="2.25"/><rect x="20.95" y="14.67" width="2.25" height="2.25"/><rect x="0.00" y="16.76" width="2.25" height="2.25"/><rect x="2.10" y="16.76" width="2.25" height="2.25"/><rect x="16.76" y="16.76" width="2.25" height="2.25"/><rect x="20.95" y="16.76" width="2.25" height="2.25"/><rect x="23.05" y="16.76" width="2.25" height="2.25"/><rect x="25.14" y="16.76" width="2.25" height="2.25"/><rect x="27.24" y="16.76" width="2.25" height="2.25"/><rect x="29.33" y="16.76" width="2.25" height="2.25"/><rect x="35.62" y="16.76" width="2.25" height="2.25"/><rect x="0.00" y="18.86" width="2.25" height="2.25"/><rect x="2.10" y="18.86" width="2.25" height="2.25"/><rect x="4.19" y="18.86" width="2.25" height="2.25"/><rect x="6.29" y="18.86" width="2.25" height="2.25"/><rect x="8.38" y="18.86" width="2.25" height="2.25"/><rect x="16.76" y="18.86" width="2.25" height="2.25"/><rect x="23.05" y="18.86" width="2.25" height="2.25"/><rect x="33.52" y="18.86" width="2.25" height="2.25"/><rect x="35.62" y="18.86" width="2.25" height="2.25"/><rect x="39.81" y="18.86" width="2.25" height="2.25"/><rect x="2.10" y="20.95" width="2.25" height="2.25"/><rect x="4.19" y="20.95" width="2.25" height="2.25"/><rect x="10.48" y="20.95" width="2.25" height="2.25"/><rect x="12.57" y="20.95" width="2.25" height="2.25"/><rect x="14.67" y="20.95" width="2.25" height="2.25"/><rect x="20.95" y="20.95" width="2.25" height="2.25"/><rect x="29.33" y="20.95" width="2.25" height="2.25"/><rect x="33.52" y="20.95" width="2.25" height="2.25"/><rect x="35.62" y="20.95" width="2.25" height="2.25"/><rect x="2.10" y="23.05" width="2.25" height="2.25"/><rect x="8.38" y="23.05" width="2.25" height="2.25"/><rect x="10.48" y="23.05" width="2.25" height="2.25"/><rect x="12.57" y="23.05" width="2.25" height="2.25"/><rect x="14.67" y="23.05" width="2.25" height="2.25"/><rect x="18.86" y="23.05" width="2.25" height="2.25"/><rect x="20.95" y="23.05" width="2.25" height="2.25"/><rect x="23.05" y="23.05" width="2.25" height="2.25"/><rect x="27.24" y="23.05" width="2.25" height="2.25"/><rect x="29.33" y="23.05" width="2.25" height="2.25"/><rect x="35.62" y="23.05" width="2.25" height="2.25"/><rect x="2.10" y="25.14" width="2.25" height="2.25"/><rect x="4.19" y="25.14" width="2.25" height="2.25"/><rect x="6.29" y="25.14" width="2.25" height="2.25"/><rect x="8.38" y="25.14" width="2.25" height="2.25"/><rect x="12.57" y="25.14" width="2.25" height="2.25"/><rect x="14.67" y="25.14" width="2.25" height="2.25"/><rect x="20.95" y="25.14" width="2.25" height="2.25"/><rect x="29.33" y="25.14" width="2.25" height="2.25"/><rect x="33.52" y="25.14" width="2.25" height="2.25"/><rect x="35.62" y="25.14" width="2.25" height="2.25"/><rect x="18.86" y="27.24" width="2.25" height="2.25"/><rect x="29.33" y="27.24" width="2.25" height="2.25"/><rect x="37.71" y="27.24" width="2.25" height="2.25"/><rect x="39.81" y="27.24" width="2.25" height="2.25"/><rect x="41.90" y="27.24" width="2.25" height="2.25"/><rect x="0.00" y="29.33" width="2.25" height="2.25"/><rect x="2.10" y="29.33" width="2.25" height="2.25"/><rect x="4.19" y="29.33" width="2.25" height="2.25"/><rect x="6.29" y="29.33" width="2.25" height="2.25"/><rect x="8.38" y="29.33" width="2.25" height="2.25"/><rect x="10.48" y="29.33" width="2.25" height="2.25"/><rect x="12.57" y="29.33" width="2.25" height="2.25"/><rect x="18.86" y="29.33" width="2.25" height="2.25"/><rect x="25.14" y="29.33" width="2.25" height="2.25"/><rect x="29.33" y="29.33" width="2.25" height="2.25"/><rect x="31.43" y="29.33" width="2.25" height="2.25"/><rect x="37.71" y="29.33" width="2.25" height="2.25"/><rect x="39.81" y="29.33" width="2.25" height="2.25"/><rect x="0.00" y="31.43" width="2.25" height="2.25"/><rect x="12.57" y="31.43" width="2.25" height="2.25"/><rect x="16.76" y="31.43" width="2.25" height="2.25"/><rect x="23.05" y="31.43" width="2.25" height="2.25"/><rect x="31.43" y="31.43" width="2.25" height="2.25"/><rect x="33.52" y="31.43" width="2.25" height="2.25"/><rect x="35.62" y="31.43" width="2.25" height="2.25"/><rect x="39.81" y="31.43" width="2.25" height="2.25"/><rect x="41.90" y="31.43" width="2.25" height="2.25"/><rect x="0.00" y="33.52" width="2.25" height="2.25"/><rect x="4.19" y="33.52" width="2.25" height="2.25"/><rect x="6.29" y="33.52" width="2.25" height="2.25"/><rect x="8.38" y="33.52" width="2.25" height="2.25"/><rect x="12.57" y="33.52" width="2.25" height="2.25"/><rect x="16.76" y="33.52" width="2.25" height="2.25"/><rect x="18.86" y="33.52" width="2.25" height="2.25"/><rect x="23.05" y="33.52" width="2.25" height="2.25"/><rect x="25.14" y="33.52" width="2.25" height="2.25"/><rect x="33.52" y="33.52" width="2.25" height="2.25"/><rect x="37.71" y="33.52" width="2.25" height="2.25"/><rect x="41.90" y="33.52" width="2.25" height="2.25"/><rect x="0.00" y="35.62" width="2.25" height="2.25"/><rect x="4.19" y="35.62" width="2.25" height="2.25"/><rect x="6.29" y="35.62" width="2.25" height="2.25"/><rect x="8.38" y="35.62" width="2.25" height="2.25"/><rect x="12.57" y="35.62" width="2.25" height="2.25"/><rect x="16.76" y="35.62" width="2.25" height="2.25"/><rect x="18.86" y="35.62" width="2.25" height="2.25"/><rect x="20.95" y="35.62" width="2.25" height="2.25"/><rect x="23.05" y="35.62" width="2.25" height="2.25"/><rect x="25.14" y="35.62" width="2.25" height="2.25"/><rect x="29.33" y="35.62" width="2.25" height="2.25"/><rect x="33.52" y="35.62" width="2.25" height="2.25"/><rect x="35.62" y="35.62" width="2.25" height="2.25"/><rect x="37.71" y="35.62" width="2.25" height="2.25"/><rect x="39.81" y="35.62" width="2.25" height="2.25"/><rect x="41.90" y="35.62" width="2.25" height="2.25"/><rect x="0.00" y="37.71" width="2.25" height="2.25"/><rect x="4.19" y="37.71" width="2.25" height="2.25"/><rect x="6.29" y="37.71" width="2.25" height="2.25"/><rect x="8.38" y="37.71" width="2.25" height="2.25"/><rect x="12.57" y="37.71" width="2.25" height="2.25"/><rect x="16.76" y="37.71" width="2.25" height="2.25"/><rect x="20.95" y="37.71" width="2.25" height="2.25"/><rect x="29.33" y="37.71" width="2.25" height="2.25"/><rect x="37.71" y="37.71" width="2.25" height="2.25"/><rect x="39.81" y="37.71" width="2.25" height="2.25"/><rect x="41.90" y="37.71" width="2.25" height="2.25"/><rect x="0.00" y="39.81" width="2.25" height="2.25"/><rect x="12.57" y="39.81" width="2.25" height="2.25"/><rect x="18.86" y="39.81" width="2.25" height="2.25"/><rect x="20.95" y="39.81" width="2.25" height="2.25"/><rect x="23.05" y="39.81" width="2.25" height="2.25"/><rect x="25.14" y="39.81" width="2.25" height="2.25"/><rect x="27.24" y="39.81" width="2.25" height="2.25"/><rect x="29.33" y="39.81" width="2.25" height="2.25"/><rect x="31.43" y="39.81" width="2.25" height="2.25"/><rect x="39.81" y="39.81" width="2.25" height="2.25"/><rect x="0.00" y="41.90" width="2.25" height="2.25"/><rect x="2.10" y="41.90" width="2.25" height="2.25"/><rect x="4.19" y="41.90" width="2.25" height="2.25"/><rect x="6.29" y="41.90" width="2.25" height="2.25"/><rect x="8.38" y="41.90" width="2.25" height="2.25"/><rect x="10.48" y="41.90" width="2.25" height="2.25"/><rect x="12.57" y="41.90" width="2.25" height="2.25"/><rect x="16.76" y="41.90" width="2.25" height="2.25"/><rect x="18.86" y="41.90" width="2.25" height="2.25"/><rect x="20.95" y="41.90" width="2.25" height="2.25"/><rect x="23.05" y="41.90" width="2.25" height="2.25"/><rect x="25.14" y="41.90" width="2.25" height="2.25"/><rect x="27.24" y="41.90" width="2.25" height="2.25"/><rect x="29.33" y="41.90" width="2.25" height="2.25"/><rect x="31.43" y="41.90" width="2.25" height="2.25"/></g>
-    <text x="22" y="58" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="7" fill="#55645F">Scan to verify</text></g>
-  <text x="320" y="168" text-anchor="middle" font-family="Gloock, serif" font-size="34" fill="#12372F">Certificate of Participation</text>
-  <text x="320" y="208" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="13" fill="#55645F">This is to certify that</text>
-  <text x="320" y="258" text-anchor="middle" font-family="Gloock, serif" font-size="44" fill="#12372F">Aarav Menon</text>
-  <text x="320" y="286" text-anchor="middle" font-family="Plex Mono, monospace" font-size="13" fill="#245247">USN 1BM23CS014</text>
-  <rect x="140" y="308" width="360" height="7" rx="3.5" fill="#C9D4CD"/><rect x="190" y="326" width="260" height="7" rx="3.5" fill="#C9D4CD"/>
-  <path d="M70 396c18-30 30 8 46-14s22 12 40-6" fill="none" stroke="#12372F" stroke-width="2" stroke-linecap="round"/>
-  <line x1="60" y1="404" x2="190" y2="404" stroke="#12372F" stroke-width=".8"/>
-  <text x="60" y="420" font-family="Public Sans, sans-serif" font-size="9.5" fill="#55645F">Principal</text>
-  <path d="M470 396c14-26 26 6 40-12s20 10 38-4" fill="none" stroke="#12372F" stroke-width="2" stroke-linecap="round"/>
-  <line x1="450" y1="404" x2="580" y2="404" stroke="#12372F" stroke-width=".8"/>
-  <text x="450" y="420" font-family="Public Sans, sans-serif" font-size="9.5" fill="#55645F">Club head</text>
-  <g transform="translate(320 384)"><path d="M-14 20l-8 24 14-8 8 10 4-26z M14 20l8 24-14-8-8 10-4-26z" fill="#8C1C24"/><circle r="30" fill="#A8232C"/><circle r="24" fill="none" stroke="#F8E9E9" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M-10 1l7 7 13-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
-</svg>
+<section id="sequence">
+ <div class="scene">
+  <div class="intro">
+   <div class="kicker">{{ college_name }}</div>
+   <h1>Student club<br>certificates.</h1>
+   <p>Verify a student’s certificate or issue one for your club.</p>
+   <a class="btn" href="#check">Verify certificate <span aria-hidden="true">↓</span></a>
   </div>
+  <img id="pressStill" alt="" fetchpriority="high" src="{{ url_for('static',filename='img/press.png') }}">
+  <img id="printSample" hidden alt="" src="{{ url_for('static',filename='img/specimen.webp') }}?v=2">
+  <canvas id="printScene" aria-hidden="true" data-device="{{ url_for('static',filename='img/press.png') }}" data-sheet="{{ url_for('static',filename='img/specimen.webp') }}?v=2"></canvas>
+  <div class="sceneNote kicker">Scroll to print</div>
+  <div class="finish"><span class="kicker">Sample certificate</span><a href="#check">Check a certificate ID ↓</a></div>
+ </div>
 </section>
-
-<section class="sec alt">
-  <div class="wrap split">
-    <div>
-      <h2>Every certificate carries an ID that can be looked up.</h2>
-      <p class="muted" style="margin-top:18px">The ID is made when the certificate is made and is saved with the event, the club and the student. A copied or invented ID will not match anything, and the result page always shows the name it belongs to, so it is easy to compare with the paper.</p>
-    </div>
-    <div class="anatomy">
-      <div class="anat-id" role="img" aria-label="Certificate ID {{ example_id }}, made of the college code, club code, year and 8 random characters">
-        <span>{{ college_code }}<em>College</em></span><span>PT<em>Club</em></span><span>26<em>Year</em></span><span>h45s9pk7<em>Unique to the student</em></span>
-      </div>
-      <div class="anat-notes">
-        <div><b>15 characters, always</b>Three for the college, two for the club, two for the year and eight random ones.</div>
-        <div><b>Easy to type</b>The random part never uses 0, o, 1, l or i, and capital letters work too.</div>
-      </div>
-    </div>
+<div class="ticker">
+ <div class="tickerFlow" aria-hidden="true">
+ {% for _ in range(2) %}<span>Workshops <i>✳</i> Competitions <i>✳</i> Cultural festivals <i>✳</i> Hackathons <i>✳</i> Seminars <i>✳</i> Club events <i>✳</i></span>{% endfor %}
+ </div>
+ <button type="button" onclick="this.parentElement.classList.toggle('paused'); this.textContent=this.textContent==='Pause'?'Play':'Pause'">Pause</button>
+</div>
+<div class="wrap directory">
+ <section class="explainer" id="how-it-works">
+  <h2 class="howTitle">How Certify works</h2>
+  <h3>From the attendance list to a verified certificate.</h3>
+  <p>Certify helps student clubs at {{ college_name }} issue a personalized PDF to each participant and winner. Students and teachers can scan the QR code or enter the certificate ID to check the award against the club’s record.</p>
+ </section>
+ <section id="check" class="lookup desk">
+  <div><div class="kicker">Public verification</div><h2>Find a certificate.</h2><p>See who received the award, which event it was for and who issued it. No sign-in required.</p></div>
+  <form data-verify action="{{ url_for('check') }}" method="get" autocomplete="off">
+   <label for="cid">Certificate ID</label>
+   <div class="idrow"><input class="idinput" id="cid" name="id" maxlength="24" type="text" required spellcheck="false" placeholder="{{ example_id }}"><button class="btn">Verify</button></div>
+   <small>Spaces and hyphens are ignored.</small>
+  </form>
+ </section>
+ <section class="desk split guide">
+  <div>
+   <div class="kicker">The ID, decoded</div>
+   <h2>Every certificate carries an ID that can be looked up.</h2>
+   <p>The ID is made when the certificate is made and is saved with the event, the club and the student. The result page shows the name the ID belongs to, so it is easy to compare with the paper.</p>
   </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <h2 style="max-width:16em;margin-bottom:34px">How a club head issues certificates</h2>
-    <ol class="steps">
-      <li><h3>Add the event</h3><p>Give it a name, a date and a cover picture. It appears on the dashboard.</p></li>
-      <li><h3>Upload the lists</h3><p>The attendee sheet, and the certificate design the principal has already signed.</p></li>
-      <li><h3>Check three samples</h3><p>The shortest name, the longest name and a winner are drawn first and checked for fit.</p></li>
-      <li><h3>Make them all</h3><p>One PDF per person, named after them, with its own ID and saved to your Drive folder.</p></li>
-    </ol>
+  <div class="anatomy">
+   <div class="anat-id" role="img" aria-label="Certificate ID {{ example_id }}, made of the college code, club code, year and 8 random characters">
+    <span>{{ college_code }}<em>College</em></span><span>PT<em>Club</em></span><span>26<em>Year</em></span><span>h45s9pk7<em>Unique to the student</em></span>
+   </div>
+   <div class="anat-notes">
+    <div><b>15 characters, always</b>Three for the college, two for the club, two for the year and eight random ones.</div>
+    <div><b>Easy to type</b>The random part never uses 0, o, 1, l or i, and capital letters work too.</div>
+   </div>
   </div>
-</section>
-
-<section class="cta-band">
-  <div class="wrap">
-    <h2>Run a club? Send certificates the week of the event.</h2>
-    {% if head %}<a class="btn" href="{{ url_for('dashboard') }}">Open dashboard</a>{% else %}<a class="btn" href="{{ url_for('login') }}">Organizer sign in</a>{% endif %}
+ </section>
+ <section class="clubBand desk">
+  <div><div class="kicker">For organizers</div><h2>Make every name count.</h2>
+   <a class="btn" href="{{ url_for('dashboard' if head else 'login') }}">{{ 'Open dashboard' if head else 'Organizer sign in' }}</a>
   </div>
-</section>
+  <ol>
+   <li><b>Get everyone on the same sheet.</b>Upload the event roster with names, USNs and results.</li>
+   <li><b>Give it your club’s signature.</b>Choose a template or upload your own design. Check the names and awards in the preview.</li>
+   <li><b>Issue the full batch.</b>Download individual PDFs or a ZIP file. Each certificate gets its own ID.</li>
+  </ol>
+ </section>
+</div>
 {% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static',filename='js/printer-animation.js') }}"></script>{% endblock %}

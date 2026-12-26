@@ -5,3 +5,5 @@ uploads/*
 generated/*
 !uploads/.gitkeep
 !generated/.gitkeep
+venv/
+.venv/

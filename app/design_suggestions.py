@@ -6,7 +6,7 @@ import re
 from functools import lru_cache
 from threading import Lock
 from PIL import Image, ImageDraw
-import designer
+from app import certificate_layout as designer
 
 _lock=Lock()
 OPTIONS={
@@ -51,7 +51,7 @@ def light(hexcode):
 
 
 def recommend(event,image=None):
-    import stationery
+    from app import certificate_templates as stationery
     try:
         with _lock:
             spec=dict(direction(event))
@@ -148,7 +148,7 @@ def number(v,a,b):
 
 
 def build(plan,width):
-    import stationery
+    from app import certificate_templates as stationery
     scale=width/1000
     im=Image.new("RGB",(width,round(width*2480/3508)),color(plan["paper"]))
     d=ImageDraw.Draw(im)

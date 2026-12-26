@@ -8,9 +8,11 @@ from unittest.mock import patch, MagicMock
 
 import pymupdf as fitz
 from PIL import Image, ImageDraw
-import app
-import certgen
-import designer
+from app import routes as app
+from app import certificate_renderer as certgen
+from app import certificate_layout as designer
+
+SAMPLE_SHEET = Path(__file__).resolve().parents[1] / "static" / "sample-attendees.csv"
 
 
 class StudioTests(unittest.TestCase):
@@ -48,7 +50,7 @@ class StudioTests(unittest.TestCase):
         layers.append(dict(kind="image",x=.45,y=.38,w=.1,h=.1,angle=30,
                            src="data:image/png;base64,"+base64.b64encode(buf.getvalue()).decode()))
         designer.validate(layers)
-        rows=certgen.parse_sheet("static/sample-attendees.csv")["rows"]
+        rows=certgen.parse_sheet(str(SAMPLE_SHEET))["rows"]
         settings=dict(layers=layers,event_name="Workshop",club_name="Club",event_date=self.ev["event_date"])
         img,report=designer.compose(base,settings,rows[0],"DEMSC26xxxxxxxx","https://example.org")
         self.assertEqual(img.getpixel((877,533)),(255,0,0))
@@ -60,7 +62,7 @@ class StudioTests(unittest.TestCase):
             designer.preflight(settings,rows,base.size)
 
     def test_gallery_and_name_rule(self):
-        import stationery
+        from app import certificate_templates as stationery
         im=Image.new("RGB",(1600,1120),"white")
         ImageDraw.Draw(im).line((140,560,1460,560),fill="black",width=3)
         name,body,*_=designer.suggest(im)
@@ -71,7 +73,7 @@ class StudioTests(unittest.TestCase):
             self.assertTrue(stationery.thumbnail(style).startswith(bytes([255,216])))
 
     def test_gemini(self):
-        import gemini_design as gem
+        from app import gemini_design as gem
         import json
         gem._generate.cache_clear()
         self.addCleanup(gem._generate.cache_clear)
@@ -101,7 +103,7 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(connect.call_count,2)
 
     def test_combined(self):
-        import gemini_design as gem
+        from app import gemini_design as gem
         with patch.object(gem,"enabled",return_value=True), patch.object(gem,"_pause_until",0), \
              patch.object(gem,"generate") as cloud, patch.object(app.ai_review,"direction",return_value={"name_font":"Script"}):
             sample=app.ai_review.recommend("Music | formal")
@@ -152,7 +154,7 @@ class StudioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(app.Config,"UPLOAD_DIR",tmp),              patch.object(app.db,"one",return_value=self.ev), patch.object(app.db,"run") as update,              patch.object(app.db,"connect_plain") as connect, patch.object(app.ai_review,"recommend",return_value=None),              patch.dict(app.app.config,TESTING=True,SECRET_KEY="test"):
             folder=Path(app.event_dir(1))
             self.base.save(folder/"base.png")
-            (folder/"test.csv").write_bytes(Path("static/sample-attendees.csv").read_bytes())
+            (folder/"test.csv").write_bytes(SAMPLE_SHEET.read_bytes())
             client=app.app.test_client()
             with client.session_transaction() as session:
                 session.update(head_id=1,_csrf="test")

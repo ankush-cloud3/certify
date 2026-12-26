@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 import qrcode
 
-import certgen as cg
+from app import certificate_renderer as cg
 
 FACES = {"Classic": "CrimsonText-Regular.ttf", "Classic bold": "CrimsonText-Bold.ttf",
          "Script": "GreatVibes-Regular.ttf", "Modern": "Lato-Regular.ttf",

@@ -5,11 +5,11 @@ import os
 import copy
 import time
 import re
-import ai_review
+from app import design_suggestions as ai_review
 from functools import lru_cache
 from threading import Lock
 
-import designer
+from app import certificate_layout as designer
 
 ROLES = ("issuer","heading","award","intro","name","body","event","details")
 SHAPES = ("line","polygon","rect","ellipse","wave","star")
@@ -101,7 +101,7 @@ def _generate(event,brief,paper):
 
 
 def convert(data,paper):
-    import ai_review
+    from app import design_suggestions as ai_review
     types=[]
     for role in ROLES:
         t=data["typography"][role]

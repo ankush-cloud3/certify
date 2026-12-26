@@ -3,7 +3,7 @@
 {% block main %}
 <div class="wrap page">
   <div class="page-head">
-    <div><h1 style="font-size:clamp(2rem,4vw,3rem)">{{ head.club_name }}</h1><p>Events and certificates for your club. Signed in as {{ head.email }}.</p></div>
+    <div><div class="kicker">Organizer workspace</div><h1 style="font-size:clamp(2rem,4vw,3rem)">{{ head.club_name }}</h1><p>{{ events|length }} event{{ "" if events|length == 1 else "s" }} &nbsp; / &nbsp; {{ events|sum(attribute="cert_count") }} certificates</p></div>
     <button class="btn" type="button" data-open="newevent">Create an event</button>
   </div>
 

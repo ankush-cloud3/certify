@@ -3,7 +3,7 @@ import pymysql
 from flask import g
 from pymysql.cursors import DictCursor
 
-from config import Config
+from app.config import Config
 
 
 def _connect(cfg):

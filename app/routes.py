@@ -1,9 +1,9 @@
-"""The website. Run it with:  python app.py"""
+"""The website. Run it with:  python -m app"""
 import base64
 import json
 from pathlib import Path
-import designer
-import stationery
+from app import certificate_layout as designer
+from app import certificate_templates as stationery
 from functools import lru_cache
 import csv
 import datetime as dt
@@ -25,16 +25,20 @@ from flask import (Flask, abort, after_this_request, flash, g, jsonify, redirect
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.security import check_password_hash
 
-import ai_review
-import gemini_design
+from app import design_suggestions as ai_review
+from app import gemini_design
 import copy
 from itsdangerous import URLSafeTimedSerializer, BadData
-import certgen
-import db
-import drive
-from config import Config
+from app import certificate_renderer as certgen
+from app import database as db
+from app import google_drive as drive
+from app.config import BASE_DIR, Config
 
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    static_folder=str(Path(BASE_DIR) / "static"),
+    template_folder=str(Path(BASE_DIR) / "templates"),
+)
 app.config.from_object(Config)
 app.teardown_appcontext(db.close_db)
 if Config.PUBLIC_URL.startswith("http://"):
@@ -240,7 +244,7 @@ def verify(cert_id):
     if CERT_ID_RE.match(cid):
         cert = db.one(
             "SELECT c.cert_id, c.student_name, c.usn, c.kind, c.position, c.status, c.created_at, "
-            "e.name AS event_name, e.event_date, cl.name AS club_name "
+            "e.name AS event_name, e.event_date, cl.name AS club_name, cl.code AS club_code "
             "FROM certificates c JOIN events e ON e.id=c.event_id "
             "JOIN club_heads h ON h.id=e.club_head_id JOIN clubs cl ON cl.id=h.club_id "
             "WHERE c.cert_id=%s", (cid,))
@@ -248,7 +252,8 @@ def verify(cert_id):
         state = "malformed" if not CERT_ID_RE.match(cid) or len(cid) != 15 else "invalid"
     else:
         state = "valid" if cert["status"] == "valid" else "withdrawn"
-    return render_template("verify.html", state=state, cert=cert, cid=cid[:24])
+    return render_template("verify.html", state=state, cert=cert, cid=cid[:24],
+                           checked=dt.datetime.now(dt.timezone.utc).strftime("%d %b %Y, %H:%M UTC"))
 
 
 # --------------------------------------------------------------------------
@@ -944,7 +949,7 @@ def server_error(_e):
                            message="Something went wrong on our side. Try again in a moment."), 500
 
 
-if __name__ == "__main__":
+def run():
     port = int(os.getenv("PORT", "5000"))
     app.run(host="0.0.0.0", port=port, debug=False, threaded=True)
 

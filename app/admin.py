@@ -1,11 +1,11 @@
 """Admin tool for the website owner. Club heads cannot sign themselves up; you add them here.
 
-  python manage.py init-db
-  python manage.py add-club "PROTOCOL" PT
-  python manage.py add-head head@bmsce.ac.in PT "Full Name"        (asks for a password)
-  python manage.py reset-password head@bmsce.ac.in
-  python manage.py deactivate head@bmsce.ac.in   |  activate head@bmsce.ac.in
-  python manage.py list
+  python -m app.admin init-db
+  python -m app.admin add-club "Sample Club" SC
+  python -m app.admin add-head organizer@example.invalid SC "Sample Organizer"        (asks for a password)
+  python -m app.admin reset-password organizer@example.invalid
+  python -m app.admin deactivate organizer@example.invalid   |  activate organizer@example.invalid
+  python -m app.admin list
 """
 import getpass
 import os
@@ -15,7 +15,7 @@ import sys
 import pymysql
 from werkzeug.security import generate_password_hash
 
-from config import Config
+from app.config import Config
 
 
 def conn(with_db=True):

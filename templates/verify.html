@@ -1,52 +1,51 @@
 {% extends "base.html" %}
-{% from "_seals.html" import seal %}
-{% block title %}Certificate check{% endblock %}
+{% block title %}Certificate verification{% endblock %}
 {% block main %}
-<div class="wrap narrow result">
-{% if state == 'valid' or state == 'withdrawn' %}
-  <article class="cert-card">
-    <div class="verdict {{ 'v-valid' if state == 'valid' else 'v-warn' }}">
-      {{ seal('valid' if state == 'valid' else 'warn') }}
-      <div>
-        <h1>{{ 'Valid certificate' if state == 'valid' else 'Certificate withdrawn' }}</h1>
-        <p>{% if state == 'valid' %}This ID was issued by {{ cert.club_name }} through {{ site_name }}.{% else %}This ID was issued, but the club has withdrawn the certificate. Do not accept it.{% endif %}</p>
-      </div>
-    </div>
-    <dl class="facts" style="margin:0">
-      <div class="wide big"><dt>Awarded to</dt><dd>{{ cert.student_name }}</dd></div>
-      <div><dt>USN</dt><dd class="mono">{{ cert.usn }}</dd></div>
-      <div><dt>Award</dt><dd>{% if cert.kind == 'winner' %}Winner, {{ cert.position|ordinal }} place{% else %}Participant{% endif %}</dd></div>
-      <div class="wide"><dt>Event</dt><dd>{{ cert.event_name }}</dd></div>
-      <div><dt>Organised by</dt><dd>{{ cert.club_name }}</dd></div>
-      <div><dt>Event date</dt><dd>{{ cert.event_date|longdate }}</dd></div>
-      <div><dt>Certificate ID</dt><dd class="mono">{{ cert.cert_id }}</dd></div>
-      <div><dt>Issued on</dt><dd>{{ cert.created_at|when }}</dd></div>
-    </dl>
-    {% if state == 'valid' %}
-    <div class="compare"><b>Compare before you accept.</b> The name and USN above must match the paper certificate exactly. If they differ, someone has copied a real ID onto another certificate.</div>
-    {% endif %}
-  </article>
-{% elif state == 'invalid' %}
-  <article class="cert-card">
-    <div class="verdict v-bad">{{ seal('bad') }}<div><h1>No certificate found</h1><p>No certificate was issued with the ID <span class="mono">{{ cid }}</span>.</p></div></div>
-    <p>Check the ID for typing mistakes. It is printed at the top right of the certificate. If it is typed correctly and still not found, the certificate was not issued through {{ site_name }} and should not be accepted.</p>
-  </article>
-{% elif state == 'malformed' %}
-  <article class="cert-card">
-    <div class="verdict v-bad">{{ seal('bad') }}<div><h1>That is not a full ID</h1><p>A certificate ID has 15 letters and digits, like <span class="mono">{{ college_code }}PT26h45s9pk7</span>.</p></div></div>
-    <p>You typed {{ cid|length }} character{{ '' if cid|length == 1 else 's' }}. Spaces and dashes are ignored, and capital letters are fine.</p>
-  </article>
-{% else %}
-  <article class="cert-card">
-    <div class="verdict v-warn">{{ seal('warn') }}<div><h1>Too many checks</h1><p>Wait a minute, then try again.</p></div></div>
-  </article>
-{% endif %}
-  <form class="checkbox again" action="{{ url_for('check') }}" method="get" autocomplete="off">
-    <label for="cid">Check another certificate</label>
-    <div class="idrow">
-      <input class="idinput" id="cid" name="id" type="text" maxlength="24" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="{{ college_code }}PT26h45s9pk7" required>
-      <button class="btn" type="submit">Check</button>
-    </div>
-  </form>
+<div class="wrap registry">
+ <div class="recordTools"><a href="{{ url_for('home') }}#check">← Verify another ID</a>
+ {% if cert %}<button type="button" onclick="window.print()">Print / Save PDF</button>{% endif %}</div>
+ <article class="record" data-status="{{ state }}">
+ <header><div><div class="kicker">{{ college_name }}</div><h1>Certificate verification</h1></div>
+ {% if state == 'valid' %}
+ <svg class="verificationSeal" viewBox="0 0 144 144" role="img" aria-label="Valid certificate, verified">
+   <title>Verified</title>
+   <defs>
+     <path id="sealTop" d="M30 72a42 42 0 0 1 84 0"/>
+     <path id="sealBottom" d="M26 73a46 46 0 0 0 92 0"/>
+   </defs>
+   <circle cx="72" cy="72" r="66" fill="#fafcff" stroke="currentColor" stroke-width="6" stroke-dasharray="1 4" stroke-linecap="round"/>
+   <circle cx="72" cy="72" r="60" fill="none" stroke="currentColor" stroke-width="2"/>
+   <circle cx="72" cy="72" r="32" fill="currentColor"/>
+   <path d="m55 72 11 11 23-25" fill="none" stroke="white" stroke-width="7" stroke-linecap="square"/>
+   <path d="m22 72 4-4 4 4-4 4zm92 0 4-4 4 4-4 4z" fill="currentColor"/>
+   <text><textPath href="#sealTop" startOffset="50%" text-anchor="middle">VERIFIED</textPath></text>
+   <text><textPath href="#sealBottom" startOffset="50%" text-anchor="middle">CERTIFY</textPath></text>
+ </svg>
+ {% elif state == 'withdrawn' %}
+ <strong class="stamp withdrawn">Withdrawn</strong>
+ {% endif %}</header>
+ {% if cert %}
+ <div class="recordID"><span>Certificate ID</span><b class="mono">{{ cert.cert_id }}</b></div>
+ {% if state=='withdrawn' %}<p class="withdrawal">The issuing club has withdrawn this certificate. It is no longer valid.</p>{% endif %}
+ <section><h2>Recipient</h2>
+ <dl><div><dt>Student name</dt><dd>{{ cert.student_name }}</dd></div><div><dt>University seat number (USN)</dt><dd class="mono">{{ cert.usn }}</dd></div></dl></section>
+ <section><h2>Event and award</h2>
+ <dl><div><dt>Event name</dt><dd>{{ cert.event_name }}</dd></div><div><dt>Event date</dt><dd>{{ cert.event_date|longdate }}</dd></div>
+ <div><dt>Certificate category</dt><dd>{{ 'Achievement' if cert.kind=='winner' else 'Participation' }}</dd></div>
+ <div><dt>Recorded result</dt><dd>{% if cert.kind=='winner' %}Winner{% if cert.position %} · {{ cert.position|ordinal }} place{% endif %}{% else %}Participant{% endif %}</dd></div></dl></section>
+ <section><h2>Issuing organization</h2>
+ <dl><div><dt>Organizing club</dt><dd>{{ cert.club_name }}</dd></div><div><dt>Club code</dt><dd class="mono">{{ cert.club_code }}</dd></div>
+ <div><dt>Institution</dt><dd>{{ college_name }}</dd></div><div><dt>Issued on</dt><dd>{{ cert.created_at|when }}</dd></div></dl></section>
+ <footer><span>Source · {{ site_name }} issuance records</span><span>Checked {{ checked }}</span></footer>
+ {% else %}
+ <section class="noMatch">
+ {% if state=='slow' %}<h2>Too many requests</h2><p>Please wait one minute before checking another ID.</p>
+ {% else %}<h2>ID doesn’t exist</h2><p>Check the ID format and re-enter the certificate ID.</p>{% endif %}
+ </section>
+ {% endif %}
+ </article>
+ <form data-verify class="retry" action="{{ url_for('check') }}" method="get" autocomplete="off">
+ <label for="cid">Verify another certificate</label>
+ <div class="idrow"><input class="idinput" id="cid" name="id" type="text" required maxlength="24" placeholder="Certificate ID"><button class="btn">Verify</button></div></form>
 </div>
 {% endblock %}

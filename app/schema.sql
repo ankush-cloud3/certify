@@ -1,4 +1,4 @@
--- Run once:  python manage.py init-db
+-- Run once:  python -m app.admin init-db
 CREATE TABLE IF NOT EXISTS clubs (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(120) NOT NULL,

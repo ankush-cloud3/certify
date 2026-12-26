@@ -1,7 +1,7 @@
 """Original print stationery. All variable wording stays editable."""
 from PIL import Image, ImageDraw
 from functools import lru_cache
-import designer
+from app import certificate_layout as designer
 from math import sin, cos, pi
 import re
 

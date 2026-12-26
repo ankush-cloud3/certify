@@ -2,7 +2,7 @@
 the finished PDFs into the folder whose link they pasted."""
 import re
 
-from config import Config
+from app.config import Config
 
 SCOPES = ["https://www.googleapis.com/auth/drive"]
 

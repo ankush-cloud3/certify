@@ -1,5 +1,5 @@
 Name,USN,Email,Type,Position
-Aarav Menon,1BM23CS014,aarav.cs23@bmsce.ac.in,Winner,1
-Diya Rao,1BM23IS088,diya.is23@bmsce.ac.in,Winner,2
-Karthik S,1BM24EC021,karthik.ec24@bmsce.ac.in,Participant,
-Meera Iyer,1BM24CS102,meera.cs24@bmsce.ac.in,Participant,
+Demo Winner,DEMO001,recipient1@example.invalid,Winner,1
+Demo Finalist,DEMO002,recipient2@example.invalid,Winner,2
+Demo Attendee,DEMO003,recipient3@example.invalid,Participant,
+Demo Student,DEMO004,recipient4@example.invalid,Participant,
