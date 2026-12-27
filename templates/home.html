@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Student club certificates{% endblock %}
+{% block title %}Certificates for college club events{% endblock %}
 {% block main %}
 <section id="sequence">
  <div class="scene">
   <div class="intro">
-   <div class="kicker">{{ college_name }}</div>
-   <h1>Student club<br>certificates.</h1>
-   <p>Verify a student’s certificate or issue one for your club.</p>
+   <h1>Every effort,<br>on record.</h1>
+   <p>Certificates for college club events, ready to share and easy to check.</p>
    <a class="btn" href="#check">Verify certificate <span aria-hidden="true">↓</span></a>
   </div>
   <img id="pressStill" alt="" fetchpriority="high" src="{{ url_for('static',filename='img/press.png') }}">
   <img id="printSample" hidden alt="" src="{{ url_for('static',filename='img/specimen.webp') }}?v=2">
   <canvas id="printScene" aria-hidden="true" data-device="{{ url_for('static',filename='img/press.png') }}" data-sheet="{{ url_for('static',filename='img/specimen.webp') }}?v=2"></canvas>
+  <div class="side sideL"><div><b>Made for you</b>Your name and result, on your own copy.</div></div>
+  <div class="side sideR"><div><b>Open to check</b>Scan the code or enter the ID. No sign-in needed.</div></div>
   <div class="sceneNote kicker">Scroll to print</div>
   <div class="finish"><span class="kicker">Sample certificate</span><a href="#check">Check a certificate ID ↓</a></div>
  </div>
@@ -23,10 +24,19 @@
  <button type="button" onclick="this.parentElement.classList.toggle('paused'); this.textContent=this.textContent==='Pause'?'Play':'Pause'">Pause</button>
 </div>
 <div class="wrap directory">
- <section class="explainer" id="how-it-works">
-  <h2 class="howTitle">How Certify works</h2>
-  <h3>From the attendance list to a verified certificate.</h3>
-  <p>Certify helps student clubs at {{ college_name }} issue a personalized PDF to each participant and winner. Students and teachers can scan the QR code or enter the certificate ID to check the award against the club’s record.</p>
+ <section class="story" id="how-it-works">
+  <div class="problem reveal"><div class="kicker">The problem</div>
+   <h2>The event ends.<br>The certificate takes months.</h2>
+   <p>Clubs often need two to three months to hand out certificates. Meanwhile, students are waiting for proof to show their teachers and claim attendance for missed classes.</p></div>
+  <div class="solution reveal"><div class="kicker">Our solution</div>
+   <h2>One list. One design.<br>A certificate for everyone.</h2>
+   <p>Certify lets a club create certificates for a whole event together, each with its own ID that teachers can check.</p></div>
+  <ol class="flow reveal">
+   <li><b>Add the list</b>The club uploads names, USNs and results.</li>
+   <li><b>Add the design</b>It uploads the approved certificate and marks where details go.</li>
+   <li><b>Create</b>After a preview, every certificate is made as a PDF.</li>
+   <li><b>Check</b>Anyone can scan the code or enter the ID.</li>
+  </ol>
  </section>
  <section id="check" class="lookup desk">
   <div><div class="kicker">Public verification</div><h2>Find a certificate.</h2><p>See who received the award, which event it was for and who issued it. No sign-in required.</p></div>
@@ -54,13 +64,9 @@
  </section>
  <section class="clubBand desk">
   <div><div class="kicker">For organizers</div><h2>Make every name count.</h2>
+   <p>Issue certificates for your whole event in one go.</p>
    <a class="btn" href="{{ url_for('dashboard' if head else 'login') }}">{{ 'Open dashboard' if head else 'Organizer sign in' }}</a>
   </div>
-  <ol>
-   <li><b>Get everyone on the same sheet.</b>Upload the event roster with names, USNs and results.</li>
-   <li><b>Give it your club’s signature.</b>Choose a template or upload your own design. Check the names and awards in the preview.</li>
-   <li><b>Issue the full batch.</b>Download individual PDFs or a ZIP file. Each certificate gets its own ID.</li>
-  </ol>
  </section>
 </div>
 {% endblock %}

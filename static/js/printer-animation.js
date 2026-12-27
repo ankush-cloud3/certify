@@ -1,3 +1,10 @@
+// Fade in the problem, solution and steps as they scroll into view.
+if('IntersectionObserver' in window){
+ const seen=new IntersectionObserver(list=>list.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('show');seen.unobserve(e.target);}
+ }),{threshold:.4});
+ document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('wait');seen.observe(el);});
+}
 (async()=>{
  const canvas=document.querySelector('#printScene'),ctx=canvas.getContext('2d');
  const scene=canvas.parentElement,track=scene.parentElement;
@@ -30,7 +37,7 @@
    ctx.shadowColor='#4b1c2455';ctx.shadowOffsetY=18*dpr;ctx.shadowBlur=30*dpr;
    ctx.drawImage(device,x-size/2,slot-size*1050/device.naturalWidth,size,size*device.naturalHeight/device.naturalWidth);
    ctx.restore();
-   const width=mix(size*.615,Math.min(w*.89,h*1.03),lift);
+   const width=mix(size*.615,Math.min(w*(w>=900?.54:.89),h*1.03),lift);
    const height=width*sheet.naturalHeight/sheet.naturalWidth;
    const visible=mix(.21,1,feed),start=1-visible;
    const origin=mix(slot,h*.46-height/2,lift);

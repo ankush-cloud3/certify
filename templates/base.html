@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}{{ site_name }}{% endblock %} · {{ college_name }}</title>
+<title>{% block title %}{{ site_name }}{% endblock %} · {{ site_name }}</title>
 <meta name="description" content="Issue event certificates in minutes and let anyone check them by certificate ID.">
 <meta name="theme-color" content="#101113">
 <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
@@ -28,7 +28,7 @@ try {
   <div class="wrap">
     <a class="brand" href="{{ url_for('home') }}" aria-label="{{ site_name }} home">
       {% include '_brand_mark.html' %}
-      <span><b>{{ site_name }}</b><small>{{ college_name }}</small></span>
+      <span><b>{{ site_name }}</b></span>
     </a>
     <nav class="nav" aria-label="Main">
       <a href="{{ url_for('home') }}#check">Verify certificate</a>

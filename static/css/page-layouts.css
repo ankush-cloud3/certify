@@ -234,3 +234,42 @@ dialog::backdrop{background:#131d305c}
   .footerInfo p{margin-inline:auto}
   .footerLinks{align-items:center}
 }
+
+/* Text beside the finished certificate */
+.side{position:absolute;display:flex;align-items:center;gap:14px;transform:translateY(-50%);pointer-events:none;font-size:1rem;line-height:1.5;color:var(--ink-2)}
+.side b{display:block;font:400 1.6rem/1.2 Gloock,Georgia,serif;color:var(--ink);margin-bottom:4px}
+.side>div{max-width:230px}
+.side::after{content:"";flex:none;width:clamp(20px,5vw,90px);height:1px;background:var(--brass)}
+.sideL{right:calc(50% + min(54%,103svh)/2 + 6px);top:calc(46svh - min(54vw,103svh)*.039);text-align:right;opacity:clamp(0,calc(var(--end)*2),1)}
+.sideR{left:calc(50% + min(54%,103svh)/2 + 6px);top:calc(46svh + min(54vw,103svh)*.235);flex-direction:row-reverse;opacity:clamp(0,calc(var(--end)*2 - 1),1)}
+@media(max-width:899px){
+ .side{left:6%;right:6%;transform:none;text-align:center;justify-content:center;font-size:.85rem}
+ .side::after{display:none}.side b{font-size:1.1rem}.side>div{max-width:320px}
+ .sideL{top:calc(46svh + min(89vw,103svh)*.354 + 12px)}
+ .sideR{top:calc(46svh + min(89vw,103svh)*.354 + 90px)}
+}
+@media(max-height:560px){.side{display:none}}
+
+/* Problem, solution, steps */
+.story{text-align:center;padding:96px 0 72px}
+.story h2{font:400 clamp(2rem,4.4vw,3.6rem)/1.15 Gloock,Georgia,serif;margin:14px 0}
+.story p{max-width:620px;margin:0 auto;font-size:1.1rem;line-height:1.7}
+.problem{color:var(--muted);padding-bottom:88px}
+.problem h2{color:var(--muted)}
+.solution{color:var(--ink)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;list-style:none;padding:0;margin:64px 0 0;counter-reset:s;text-align:left}
+.flow li{counter-increment:s;border-top:1px solid var(--line);padding-top:18px;color:var(--muted)}
+.flow li::before{content:counter(s);display:block;font:400 1.8rem Gloock,Georgia,serif;color:var(--brass)}
+.flow b{display:block;color:var(--ink);margin:6px 0}
+.reveal{transition:opacity .7s,transform .7s}
+.reveal.wait:not(.show){opacity:.12;transform:translateY(18px)}
+.flow li{transition:opacity .5s}
+.flow.wait li{opacity:.2}.flow.show li{opacity:1}
+.flow li:nth-child(2){transition-delay:.3s}.flow li:nth-child(3){transition-delay:.6s}.flow li:nth-child(4){transition-delay:.9s}
+@media(max-width:759px){.flow{grid-template-columns:1fr}.story{padding:64px 0 48px}}
+@media(prefers-reduced-motion:reduce){.reveal,.flow li{transition:none}}
+
+/* Organizer box: stack heading, line and button */
+.view-home .clubBand>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px}
+.view-home .clubBand>div>*{margin:0}
+.directory .story{grid-column:1/-1}
