@@ -4,41 +4,41 @@
 <div class="wrap registry">
  <div class="recordTools"><a href="{{ url_for('home') }}#check">← Verify another ID</a>
  {% if cert %}<button type="button" onclick="window.print()">Print / Save PDF</button>{% endif %}</div>
- <article class="record" data-status="{{ state }}">
- <header><div><div class="kicker">{{ college_name }}</div><h1>Certificate verification</h1></div>
- {% if state == 'valid' %}
- <svg class="verificationSeal" viewBox="0 0 144 144" role="img" aria-label="Valid certificate, verified">
-   <title>Verified</title>
-   <defs>
-     <path id="sealTop" d="M30 72a42 42 0 0 1 84 0"/>
-     <path id="sealBottom" d="M26 73a46 46 0 0 0 92 0"/>
-   </defs>
-   <circle cx="72" cy="72" r="66" fill="#fafcff" stroke="currentColor" stroke-width="6" stroke-dasharray="1 4" stroke-linecap="round"/>
-   <circle cx="72" cy="72" r="60" fill="none" stroke="currentColor" stroke-width="2"/>
-   <circle cx="72" cy="72" r="32" fill="currentColor"/>
-   <path d="m55 72 11 11 23-25" fill="none" stroke="white" stroke-width="7" stroke-linecap="square"/>
-   <path d="m22 72 4-4 4 4-4 4zm92 0 4-4 4 4-4 4z" fill="currentColor"/>
-   <text><textPath href="#sealTop" startOffset="50%" text-anchor="middle">VERIFIED</textPath></text>
-   <text><textPath href="#sealBottom" startOffset="50%" text-anchor="middle">CERTIFY</textPath></text>
- </svg>
- {% elif state == 'withdrawn' %}
- <strong class="stamp withdrawn">Withdrawn</strong>
- {% endif %}</header>
+ <article class="proof" data-status="{{ state }}">
+ {% if cert %}<div class="micro" aria-hidden="true">{% for _ in range(12) %}CERTIFY RECORD {{ cert.cert_id }} · {% endfor %}</div>{% endif %}
+ <header class="proofHead"><b>{{ college_name }}</b><span>Student club certificate: verification record</span></header>
  {% if cert %}
- <div class="recordID"><span>Certificate ID</span><b class="mono">{{ cert.cert_id }}</b></div>
- {% if state=='withdrawn' %}<p class="withdrawal">The issuing club has withdrawn this certificate. It is no longer valid.</p>{% endif %}
- <section><h2>Recipient</h2>
- <dl><div><dt>Student name</dt><dd>{{ cert.student_name }}</dd></div><div><dt>University seat number (USN)</dt><dd class="mono">{{ cert.usn }}</dd></div></dl></section>
- <section><h2>Event and award</h2>
- <dl><div><dt>Event name</dt><dd>{{ cert.event_name }}</dd></div><div><dt>Event date</dt><dd>{{ cert.event_date|longdate }}</dd></div>
- <div><dt>Certificate category</dt><dd>{{ 'Achievement' if cert.kind=='winner' else 'Participation' }}</dd></div>
- <div><dt>Recorded result</dt><dd>{% if cert.kind=='winner' %}Winner{% if cert.position %} · {{ cert.position|ordinal }} place{% endif %}{% else %}Participant{% endif %}</dd></div></dl></section>
- <section><h2>Issuing organization</h2>
- <dl><div><dt>Organizing club</dt><dd>{{ cert.club_name }}</dd></div><div><dt>Club code</dt><dd class="mono">{{ cert.club_code }}</dd></div>
- <div><dt>Institution</dt><dd>{{ college_name }}</dd></div><div><dt>Issued on</dt><dd>{{ cert.created_at|when }}</dd></div></dl></section>
- <footer><span>Source · {{ site_name }} issuance records</span><span>Checked {{ checked }}</span></footer>
+ {% set result %}{% if cert.kind=='winner' %}Winner{% if cert.position %}, {{ cert.position|ordinal }} place{% endif %}{% else %}Participant{% endif %}{% endset %}
+ <div class="verdict">
+  <div>{% if state=='valid' %}<h1>Verified.<br>This certificate is on record.</h1>
+   <p>Issued by the {{ cert.club_name }} club to <b>{{ cert.student_name }}</b> for {% if cert.kind=='winner' %}winning{% if cert.position %} {{ cert.position|ordinal }} place{% endif %} at{% else %}taking part in{% endif %} {{ cert.event_name }}.</p>
+   {% else %}<h1>Withdrawn.<br>Do not accept it.</h1><p>The issuing club has withdrawn this certificate. It is no longer valid.</p>{% endif %}</div>
+  {% if state=='valid' %}<svg class="verificationSeal" viewBox="0 0 190 190" role="img" aria-label="Verified record">
+   <polygon points="177.0,95.0 186.8,101.0 176.3,105.7 185.2,112.9 174.2,116.2 182.1,124.6 170.8,126.4 177.5,135.7 166.0,136.0 171.5,146.1 160.1,144.9 164.2,155.7 153.0,153.0 155.7,164.2 144.9,160.1 146.1,171.5 136.0,166.0 135.7,177.5 126.4,170.8 124.6,182.1 116.2,174.2 112.9,185.2 105.7,176.3 101.0,186.8 95.0,177.0 89.0,186.8 84.3,176.3 77.1,185.2 73.8,174.2 65.4,182.1 63.6,170.8 54.3,177.5 54.0,166.0 43.9,171.5 45.1,160.1 34.3,164.2 37.0,153.0 25.8,155.7 29.9,144.9 18.5,146.1 24.0,136.0 12.5,135.7 19.2,126.4 7.9,124.6 15.8,116.2 4.8,112.9 13.7,105.7 3.2,101.0 13.0,95.0 3.2,89.0 13.7,84.3 4.8,77.1 15.8,73.8 7.9,65.4 19.2,63.6 12.5,54.3 24.0,54.0 18.5,43.9 29.9,45.1 25.8,34.3 37.0,37.0 34.3,25.8 45.1,29.9 43.9,18.5 54.0,24.0 54.3,12.5 63.6,19.2 65.4,7.9 73.8,15.8 77.1,4.8 84.3,13.7 89.0,3.2 95.0,13.0 101.0,3.2 105.7,13.7 112.9,4.8 116.2,15.8 124.6,7.9 126.4,19.2 135.7,12.5 136.0,24.0 146.1,18.5 144.9,29.9 155.7,25.8 153.0,37.0 164.2,34.3 160.1,45.1 171.5,43.9 166.0,54.0 177.5,54.3 170.8,63.6 182.1,65.4 174.2,73.8 185.2,77.1 176.3,84.3 186.8,89.0" fill="#8c6a2a" opacity=".55"/>
+   <circle cx="95" cy="95" r="76" fill="#fbf7ea" stroke="#152447" stroke-width="2"/><circle cx="95" cy="95" r="48" fill="#152447"/>
+   <path id="sealRing" d="M95 34a61 61 0 1 1-.1 0" fill="none"/>
+   <text><textPath href="#sealRing" textLength="378">VERIFIED RECORD • CERTIFY • VERIFIED RECORD •</textPath></text>
+   <path d="M74 96l14 14 29-31" fill="none" stroke="#fff" stroke-width="7"/></svg>{% endif %}
+ </div>
+ <div class="proofPart"><h2>Compare these with the student’s copy</h2>
+  <table class="verification-facts">
+   <tr><th scope="row">Student name</th><td>{{ cert.student_name }}</td></tr>
+   <tr><th scope="row">USN</th><td>{{ cert.usn }}</td></tr>
+   <tr><th scope="row">Event</th><td>{{ cert.event_name }}, {{ cert.event_date|longdate }}</td></tr>
+   <tr><th scope="row">Result</th><td>{{ result }}</td></tr>
+   <tr><th scope="row">Issued by</th><td>{{ cert.club_name }} club (code {{ cert.club_code }})</td></tr>
+   <tr><th scope="row">Issued on</th><td>{{ cert.created_at|when }}</td></tr>
+   <tr><th scope="row">Status</th><td>{{ 'Valid' if state=='valid' else 'Withdrawn' }}</td></tr>
+  </table></div>
+ {% if has_copy %}<div class="proofPart copy">
+  <img src="{{ url_for('certificate_copy', cert_id=cert.cert_id) }}" alt="Certificate on record for {{ cert.student_name }}">
+  <div><h2>The copy on record</h2><p>This is the certificate as the club issued it. If the student’s copy looks different, do not accept it.</p></div></div>{% endif %}
+ <div class="proofPart proofID">{% if qr %}<img src="{{ qr }}" alt="QR code for this record">{% endif %}
+  <div>Certificate ID<b class="mono">{{ cert.cert_id }}</b><p>Scan to open this record again, and check that the web address is the official one.</p></div></div>
+ <footer class="proofFoot">Read from {{ site_name }} issuance records on {{ checked }}.</footer>
+ <div class="micro" aria-hidden="true">{% for _ in range(12) %}CERTIFY RECORD {{ cert.cert_id }} · {% endfor %}</div>
  {% else %}
- <section class="noMatch">
+ <section class="proofPart">
  {% if state=='slow' %}<h2>Too many requests</h2><p>Please wait one minute before checking another ID.</p>
  {% else %}<h2>ID doesn’t exist</h2><p>Check the ID format and re-enter the certificate ID.</p>{% endif %}
  </section>

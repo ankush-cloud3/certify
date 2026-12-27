@@ -20,6 +20,8 @@ import zipfile
 from collections import defaultdict, deque
 from functools import wraps
 
+import qrcode
+import pymupdf
 from flask import (Flask, abort, after_this_request, flash, g, jsonify, redirect,
                    render_template, request, send_file, session, url_for)
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -244,7 +246,7 @@ def verify(cert_id):
     if CERT_ID_RE.match(cid):
         cert = db.one(
             "SELECT c.cert_id, c.student_name, c.usn, c.kind, c.position, c.status, c.created_at, "
-            "e.name AS event_name, e.event_date, cl.name AS club_name, cl.code AS club_code "
+            "c.event_id, c.pdf_file, e.name AS event_name, e.event_date, cl.name AS club_name, cl.code AS club_code "
             "FROM certificates c JOIN events e ON e.id=c.event_id "
             "JOIN club_heads h ON h.id=e.club_head_id JOIN clubs cl ON cl.id=h.club_id "
             "WHERE c.cert_id=%s", (cid,))
@@ -252,8 +254,47 @@ def verify(cert_id):
         state = "malformed" if not CERT_ID_RE.match(cid) or len(cid) != 15 else "invalid"
     else:
         state = "valid" if cert["status"] == "valid" else "withdrawn"
-    return render_template("verify.html", state=state, cert=cert, cid=cid[:24],
-                           checked=dt.datetime.now(dt.timezone.utc).strftime("%d %b %Y, %H:%M UTC"))
+    qr = None
+    if cert:
+        buf = io.BytesIO()
+        qrcode.make(f"{Config.PUBLIC_URL}/v/{cert['cert_id']}", border=1).save(buf)
+        qr = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    return render_template("verify.html", state=state, cert=cert, cid=cid[:24], qr=qr,
+                           has_copy=state == "valid" and copy_path(cert) is not None,
+                           checked=dt.datetime.now(ist).strftime("%d %B %Y, %I:%M %p IST"))
+
+
+def copy_path(c):
+    """Where the issued PDF is saved, or None if the file is not there."""
+    if not c or not c.get("pdf_file"):
+        return None
+    path = os.path.join(Config.GENERATED_DIR, f"event_{c['event_id']}", c["pdf_file"])
+    return path if os.path.exists(path) else None
+
+
+@app.get("/v/<cert_id>/copy.png")
+def certificate_copy(cert_id):
+    """Watermarked picture of the issued certificate, shown on the verification page."""
+    if too_many(("copy", request.remote_addr), 40, 60):
+        abort(429)
+    c = None
+    if CERT_ID_RE.match(cert_id):
+        c = db.one("SELECT event_id, pdf_file, status FROM certificates WHERE cert_id=%s", (cert_id,))
+    path = copy_path(c)
+    if not path or c["status"] != "valid":
+        abort(404)
+    with pymupdf.open(path) as doc:
+        page = doc[0]
+        width, height = page.rect.width, page.rect.height
+        at = pymupdf.Point(width * 0.18, height * 0.68)
+        page.insert_text(at, "COPY ON RECORD", fontsize=width * 0.075, color=(0.4, 0.4, 0.4),
+                         fill_opacity=0.28, morph=(at, pymupdf.Matrix(25)))
+        zoom = 900 / width
+        png = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("png")
+    resp = send_file(io.BytesIO(png), mimetype="image/png")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 # --------------------------------------------------------------------------

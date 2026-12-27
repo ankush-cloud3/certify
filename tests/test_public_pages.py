@@ -20,7 +20,7 @@ class PublicPages(unittest.TestCase):
             self.assertNotIn(b'class="verificationSeal"', unknown)
             lookup.return_value=record
             data=client.get("/v/DEMSC26xxxxxxxx").data
-            for word in (b"Sample Recipient",b"Valid",b"Design Forum",b"Sample Club",b"UTC",b"1st"):
+            for word in (b"Sample Recipient",b"Valid",b"Design Forum",b"Sample Club",b"IST",b"1st"):
                 self.assertIn(word,data)
             self.assertIn(b'class="verificationSeal"', data)
             self.assertNotIn(b"Compare before",data)
