@@ -30,15 +30,15 @@ Certify turns one attendee list and one design into a personalised PDF for every
 
 ### 1️⃣ Create an event
 
-<img align="right" width="360" alt="Organizer dashboard" src="docs/images/dashboard.png" />
-
 Add a name, date and cover picture. All your events sit together on one dashboard.
 
-<br clear="both" />
+<p align="center">
+  <img width="48%" alt="Organizer dashboard" src="docs/images/dashboard.png" />&nbsp;&nbsp;<img width="30%" alt="Create event form" src="docs/images/create.png" />
+</p>
 
 ### 2️⃣ Upload the attendee list
 
-<img align="right" width="360" alt="Sample attendee list" src="https://github.com/user-attachments/assets/99a47013-f872-4fa7-bb4a-a9b4814577e6" />
+<img align="right" width="360" alt="Sample attendee list" src="docs/images/sample_attendees.png" />
 
 Use a CSV or Excel file. The [sample CSV](static/sample-attendees.csv) shows the expected columns.
 
@@ -46,15 +46,15 @@ Use a CSV or Excel file. The [sample CSV](static/sample-attendees.csv) shows the
 
 ### 3️⃣ Design and issue
 
-<img align="right" width="360" alt="Issued certificates" src="docs/images/event.png" />
+Pick a template or upload your own design. Add fields that change for each person: `{name}`, `{usn}`, `{event}`, `{club}`, `{date}` and `{position}`. Preview, approve and generate.
 
-Add fields that change for each person: `{name}`, `{usn}`, `{event}`, `{club}`, `{date}` and `{position}`. Preview, approve and generate.
-
-<br clear="both" />
+<p align="center">
+  <img width="48%" alt="Certificate template library" src="docs/images/design.png" />&nbsp;&nbsp;<img width="48%" alt="Issued certificates" src="docs/images/event.png" />
+</p>
 
 ### 4️⃣ Share the certificates
 
-<img align="right" width="360" alt="Illustration of certificate PDFs in a folder" src="https://github.com/user-attachments/assets/0da28543-05de-4fc1-bbc2-31a14048385c" />
+<img align="right" width="360" alt="Illustration of certificate PDFs in a folder" src="docs/images/certificates_folder.png" />
 
 Download single PDFs or a ZIP, or save them to Google Drive.
 
